@@ -6,22 +6,41 @@ declare(strict_types=1);
 mb_internal_encoding('UTF-8');
 
 const TRAK_TOKEN_TTL    = 60 * 60 * 24 * 365; // 1 an
-const TRAK_MIN_PASSWORD = 8;
+// 15 caracteres pour un mot de passe seul (NIST SP 800-63B-4, 2025). Ne s'applique qu'aux
+// nouveaux mots de passe (inscription, changement) : un compte cree avec l'ancienne regle
+// (8 caracteres) se connecte toujours.
+const TRAK_MIN_PASSWORD = 15;
 
 // Nombre maximum de comptes sur ce serveur. Une fois vos comptes crees, mettez
 // cette valeur au nombre exact de comptes existants : les inscriptions sont
 // alors fermees, et personne ne peut plus en creer.
 const TRAK_MAX_ACCOUNTS = 15;
 
+// Mettre a true seulement pour synchroniser trak.html ouvert depuis le disque (file://,
+// avec SERVER_URL). L'origine "null" est aussi celle d'une iframe sandbox posee par
+// n'importe quel site : l'autoriser rouvre l'API aux pages tierces.
+const TRAK_ALLOW_FILE_ORIGIN = false;
+
 // --- CORS -------------------------------------------------------------------
-// L'authentification passe par un jeton (pas de cookie), donc autoriser
-// l'origine appelante n'expose pas la session a une attaque CSRF.
+// Seule la page Trak servie par ce meme site peut appeler l'API depuis un navigateur.
+// Toute autre origine est refusee avant d'executer quoi que ce soit : un site tiers ne
+// peut ni tester des mots de passe depuis le navigateur de ses visiteurs, ni creer des
+// comptes, ni lire une reponse de l'API.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '') {
+    $secure = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || ($_SERVER['REQUEST_SCHEME'] ?? '') === 'https'
+        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    $self = ($secure ? 'https://' : 'http://') . strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $allowed = strtolower($origin) === $self || ($origin === 'null' && TRAK_ALLOW_FILE_ORIGIN);
+    if (!$allowed) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'code' => 'origin', 'error' => 'Origine non autorisée.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     header('Access-Control-Allow-Origin: ' . $origin);
     header('Vary: Origin');
-} else {
-    header('Access-Control-Allow-Origin: *');
 }
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -91,6 +110,33 @@ function bearerToken(): string {
     // Authorization a PHP. L'application envoie donc aussi le jeton dans le corps.
     $fromBody = body()['token'] ?? '';
     return is_string($fromBody) ? $fromBody : '';
+}
+
+// Mots de passe refuses meme s'ils sont assez longs : les plus courants dans les fuites
+// de donnees, les suites de touches, un seul caractere repete, ou l'adresse e-mail.
+// (NIST SP 800-63B-4 : comparer le mot de passe entier a une liste de mots de passe compromis.)
+const TRAK_COMMON_PASSWORDS = [
+    '123456789012345', '1234567890123456', '12345678901234567890', '098765432109876',
+    'azertyuiopqsdfghjklm', 'azertyuiopqsdfg', 'qwertyuiopasdfghjkl', 'qwertyuiopasdfg',
+    'qwertyuiop123456', 'azertyuiop123456', '1q2w3e4r5t6y7u8i', '1qaz2wsx3edc4rfv',
+    'passwordpassword', 'password12345678', 'password1234567', 'motdepassemotdepasse',
+    'motdepasse12345', 'motdepasse123456', 'iloveyouiloveyou', 'jetaimejetaime123',
+    'abcdefghijklmnop', 'abcdefghijklmno', 'abcdefghijklmnopqrstuvwxyz', 'trustno1trustno1',
+];
+
+function passwordProblem(string $password, string $email): ?string {
+    if (mb_strlen($password) < TRAK_MIN_PASSWORD) {
+        return 'Le mot de passe doit faire au moins ' . TRAK_MIN_PASSWORD . ' caractères.';
+    }
+    $p = mb_strtolower($password);
+    $local = mb_strtolower((string) strstr($email, '@', true));
+    if (in_array($p, TRAK_COMMON_PASSWORDS, true)
+        || count(array_unique(mb_str_split($p))) <= 2
+        || $p === mb_strtolower($email)
+        || ($local !== '' && mb_strlen($local) >= 4 && strpos($p, $local) !== false && mb_strlen($p) - mb_strlen($local) < 6)) {
+        return 'Ce mot de passe est trop facile à deviner. Choisissez une phrase propre à vous.';
+    }
+    return null;
 }
 
 function newToken(): string {
