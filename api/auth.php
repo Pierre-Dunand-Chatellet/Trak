@@ -37,9 +37,8 @@ function register(array $in): void {
 
     [$email, $password] = credentials($in);
 
-    if (mb_strlen($password) < TRAK_MIN_PASSWORD) {
-        fail('Le mot de passe doit faire au moins ' . TRAK_MIN_PASSWORD . ' caractères.', 400, 'weak_password');
-    }
+    $problem = passwordProblem($password, $email);
+    if ($problem !== null) fail($problem, 400, 'weak_password');
     if (userByEmail($email)) {
         fail('Un compte existe déjà avec cette adresse.', 409, 'email_taken');
     }
@@ -95,9 +94,8 @@ function changePassword(array $in): void {
     $current = isset($in['current']) && is_string($in['current']) ? $in['current'] : '';
     $next    = isset($in['password']) && is_string($in['password']) ? $in['password'] : '';
 
-    if (mb_strlen($next) < TRAK_MIN_PASSWORD) {
-        fail('Le nouveau mot de passe doit faire au moins ' . TRAK_MIN_PASSWORD . ' caractères.', 400, 'weak_password');
-    }
+    $problem = passwordProblem($next, $user['email']);
+    if ($problem !== null) fail($problem, 400, 'weak_password');
 
     $record = userByEmail($user['email']);
     if (!$record || !password_verify($current, (string) $record['pass_hash'])) {
