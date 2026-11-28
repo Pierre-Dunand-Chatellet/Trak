@@ -4446,9 +4446,9 @@
         </label>
         <label class="field">
           <span>Mot de passe</span>
-          <input class="input" type="password" id="ac-pass" autocomplete="${isRegister ? "new-password" : "current-password"}" required minlength="8">
+          <input class="input" type="password" id="ac-pass" autocomplete="${isRegister ? "new-password" : "current-password"}" required${isRegister ? ' minlength="15"' : ""}>
         </label>
-        ${isRegister ? `<p class="switch-mode" style="margin-top:-4px">8 caractères minimum. Votre e-mail et vos habitudes sont stockés sur le serveur pour la synchronisation : <a href="https://dunandchatellet.fr/mentions-legales.html#donnees" target="_blank" rel="noopener" style="text-decoration:underline">données personnelles</a>.</p>` : ""}
+        ${isRegister ? `<p class="switch-mode" style="margin-top:-4px">15 caractères minimum : une phrase facile à retenir fait l'affaire. Votre e-mail et vos habitudes sont stockés sur le serveur pour la synchronisation : <a href="https://dunandchatellet.fr/mentions-legales.html#donnees" target="_blank" rel="noopener" style="text-decoration:underline">données personnelles</a>.</p>` : ""}
         <div class="modal-actions">
           <button type="submit" class="btn btn-primary" ${AccountUI.busy ? "disabled" : ""}>
             ${AccountUI.busy ? "Patientez…" : (isRegister ? "Créer le compte" : "Se connecter")}
@@ -4496,7 +4496,7 @@
           </label>
           <label class="field">
             <span>Nouveau mot de passe</span>
-            <input class="input" type="password" id="ac-pass" autocomplete="new-password" required minlength="8">
+            <input class="input" type="password" id="ac-pass" autocomplete="new-password" required minlength="15">
           </label>
           <div class="modal-actions">
             <button type="submit" class="btn btn-primary" ${AccountUI.busy ? "disabled" : ""}>
@@ -4590,7 +4590,7 @@
     const pass = document.getElementById("ac-pass").value || "";
     const isRegister = AccountUI.mode === "register";
 
-    if (isRegister && pass.length < 8) return setBusy(false, "8 caractères minimum.", "err");
+    if (isRegister && [...pass].length < 15) return setBusy(false, "15 caractères minimum.", "err");
     if (!Account.base) {
       return setBusy(false, "Cette page est ouverte en local : la synchronisation a besoin du site en ligne, ou d'une adresse renseignée dans SERVER_URL en haut du fichier.", "err");
     }
@@ -4635,7 +4635,7 @@
   async function doChangePassword() {
     const current = document.getElementById("ac-current").value || "";
     const next = document.getElementById("ac-pass").value || "";
-    if (next.length < 8) return setBusy(false, "8 caractères minimum.", "err");
+    if ([...next].length < 15) return setBusy(false, "15 caractères minimum.", "err");
 
     setBusy(true, "");
     try {

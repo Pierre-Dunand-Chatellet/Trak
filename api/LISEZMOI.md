@@ -28,7 +28,8 @@ Rien d'autre, pas de base, pas d'identifiants à saisir.
 Le formulaire ne demande qu'une adresse e-mail et un mot de passe : l'application
 trouve `api/` toute seule dès lors qu'elle est servie en HTTP. Pour ouvrir
 `trak.html` depuis le disque (`file://`) tout en synchronisant, remplir la constante
-`SERVER_URL` en haut du script de la page.
+`SERVER_URL` en haut du script de la page, et passer `TRAK_ALLOW_FILE_ORIGIN` à `true`
+dans `api/_core.php`.
 
 ## Le stockage
 
@@ -112,6 +113,9 @@ HTTP cohérent. Le code `unauthorized` déconnecte l'appareil côté application
 - Connexion limitée à 20 tentatives ratées par quart d'heure et par IP (pas par adresse e-mail : un tiers ne peut pas verrouiller un compte à distance). Inscriptions : 3 par heure et par IP, comptées à part dans `registers.php`.
 - Le message d'erreur de connexion ne distingue pas « compte inconnu » de « mauvais mot de passe ».
 - Changer son mot de passe déconnecte les autres appareils.
+- Nouveaux mots de passe (inscription, changement) : 15 caractères au moins, comme le recommande le NIST (SP 800-63B-4, 2025). Refusés aussi : les mots de passe les plus courants des fuites de données, un seul caractère répété, l'adresse e-mail. Aucune règle de composition imposée (majuscule, chiffre…). Un compte créé avec l'ancienne règle de 8 caractères se connecte toujours.
+- CORS : l'API ne répond qu'à la page Trak servie par le même site. Toute autre origine reçoit `403` (`code: origin`) avant toute action, ce qui empêche un site tiers de tester des mots de passe ou de créer des comptes depuis le navigateur de ses visiteurs. Pour synchroniser `trak.html` ouvert depuis le disque (`file://` + `SERVER_URL`), passer `TRAK_ALLOW_FILE_ORIGIN` à `true` dans `_core.php` (à éviter en production : l'origine `null` est aussi celle d'une iframe sandbox de n'importe quel site).
+- En-têtes de sécurité : `.htaccess` à la racine de Trak (CSP, `Cross-Origin-Opener-Policy`). La page ne peut charger des ressources et ne peut se connecter qu'au site lui-même.
 
 **Sans HTTPS, le mot de passe circule en clair sur le réseau.** Un certificat sur le
 domaine est le vrai correctif ; en attendant, utilisez un mot de passe qui ne sert
