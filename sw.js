@@ -1,11 +1,3 @@
-// Trak, service worker : l'application s'ouvre sans reseau (au bord du bassin).
-//
-// - La page trak.html : reseau d'abord (pour recevoir les mises a jour), copie en
-//   cache si le reseau ne repond pas en 4 s ou pas du tout.
-// - Polices, icones, manifeste : cache d'abord (ils ne changent pas).
-//   >>> Changer VERSION des qu'un de ces fichiers change, sinon l'ancien reste servi.
-// - L'API (api/) n'est jamais mise en cache : la synchro reste en direct, et les
-//   modifications faites hors ligne attendent dans le navigateur (file d'envoi de Trak).
 const VERSION = "trak-2026-11-16";
 const FICHIERS = [
   "trak.html",
@@ -42,7 +34,6 @@ self.addEventListener("fetch", (ev) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/api/")) return;
 
-  // La page de l'application (avec ou sans ?v=...) : reseau d'abord.
   if (url.pathname.endsWith("/trak.html")) {
     ev.respondWith(
       reseauAvecDelai(req, 4000)
@@ -55,6 +46,5 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // Le reste : cache d'abord, reseau sinon (sans rien ajouter au cache).
   ev.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));
 });

@@ -1,6 +1,4 @@
 <?php
-// Trak - comptes : inscription, connexion, session, appareils.
-// Appel : POST auth.php  { "action": "register|login|logout|me|password|devices|revoke_others|delete" }
 declare(strict_types=1);
 require __DIR__ . '/_core.php';
 
@@ -23,11 +21,7 @@ switch ($action) {
     default:             fail('Action inconnue.', 400, 'bad_action');
 }
 
-// --- Actions ----------------------------------------------------------------
-
 function register(array $in): void {
-    // Sans ces deux limites, n'importe qui trouvant l'URL pourrait creer des
-    // comptes en boucle et remplir le disque du serveur.
     if (userCount() >= TRAK_MAX_ACCOUNTS) {
         fail('Les inscriptions sont fermées sur ce serveur.', 403, 'closed');
     }
@@ -57,8 +51,6 @@ function login(array $in): void {
     $user = userByEmail($email);
 
     if (!$user) {
-        // Calcul factice : sans lui, un compte inexistant repondrait bien plus
-        // vite qu'un mot de passe faux et deviendrait devinable au chronometre.
         password_verify($password, password_hash($password, PASSWORD_DEFAULT));
         recordFailure($email);
         fail('Adresse ou mot de passe incorrect.', 401, 'bad_credentials');
@@ -103,7 +95,6 @@ function changePassword(array $in): void {
     }
 
     userSetPassword($user['email'], password_hash($next, PASSWORD_DEFAULT));
-    // Les autres appareils devront se reconnecter.
     sessionsDeleteOthers($user['id'], $user['token']);
 
     jsonOut(['ok' => true]);
@@ -132,9 +123,6 @@ function revokeOthers(): void {
     jsonOut(['ok' => true, 'revoked' => sessionsDeleteOthers($user['id'], $user['token'])]);
 }
 
-// Suppression du compte par son titulaire : le mot de passe actuel est exige (un jeton
-// vole ne suffit pas), puis l'utilisateur, ses sessions et son fichier de donnees sont
-// effaces. Les donnees gardees dans le navigateur ne sont pas touchees.
 function deleteAccount(array $in): void {
     $user     = requireUser();
     $password = isset($in['password']) && is_string($in['password']) ? $in['password'] : '';
@@ -153,9 +141,6 @@ function deleteAccount(array $in): void {
     jsonOut(['ok' => true]);
 }
 
-// --- Utilitaires ------------------------------------------------------------
-
-/** @return array{0:string,1:string} */
 function credentials(array $in): array {
     $email    = isset($in['email']) && is_string($in['email']) ? mb_strtolower(trim($in['email'])) : '';
     $password = isset($in['password']) && is_string($in['password']) ? $in['password'] : '';
@@ -183,7 +168,6 @@ function issueSession(array $user, bool $created): void {
 }
 
 function throttle(string $email): void {
-    // Par IP : freine le devinage de mot de passe sans permettre de bloquer un compte a distance.
     if (attemptsCount(clientIp(), time() - 900) >= 20) {
         fail('Trop de tentatives. Réessayez dans quelques minutes.', 429, 'throttled');
     }
