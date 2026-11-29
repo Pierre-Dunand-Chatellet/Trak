@@ -5,12 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trak, natation : habitudes et chronos</title>
 <meta name="description" content="Trak, carnet de natation : cochez vos séances, comptez les mètres nagés, notez vos chronos et suivez vos records personnels par épreuve, synchronisés entre vos appareils.">
-<!-- Icone : la mascotte (Image/favicon.svg), avec des PNG pour les navigateurs
-     sans SVG et pour l'ecran d'accueil des iPhone. -->
 <link rel="icon" type="image/svg+xml" href="Image/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="Image/favicon-32.png">
 <link rel="apple-touch-icon" href="Image/apple-touch-icon.png">
-<!-- Installable (ecran d'accueil) et utilisable sans reseau : manifest.json + sw.js. -->
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Trak">
 <meta name="theme-color" content="#f7f8f6">
@@ -25,19 +22,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  /* Trak, tableau de séance du bord de bassin (2026-11-14) ; la mascotte et ses couleurs restent à Trak. */
   :root {
-    --color-bg: #f7f8f6;           /* papier */
-    --color-text: #1b1d21;         /* encre */
-    --color-neutral-100: #ffffff;  /* surfaces : cartes, champs, boutons */
+    --color-bg: #f7f8f6;
+    --color-text: #1b1d21;
+    --color-neutral-100: #ffffff;
     --color-neutral-200: #eceef1;
     --color-neutral-300: #d3d7dc;
-    --color-neutral-400: #868b94;  /* bordures des boutons et champs : 3,1:1 sur le papier */
-    --color-neutral-600: #555b63;  /* texte discret : 5,5:1 sur le papier */
+    --color-neutral-400: #868b94;
+    --color-neutral-600: #555b63;
     --color-neutral-700: #3f444b;
     --color-accent-200: #dbe6ff;
     --color-accent-500: #1d4ed8;
-    --color-accent-700: #1e40af;  /* bleu foncé pour le texte : 8,2:1 sur le papier */
+    --color-accent-700: #1e40af;
     --color-accent2-200: #fde3df;
     --color-accent2-300: #f9c3bb;
     --color-accent2-400: #f08f80;
@@ -72,7 +68,6 @@
     padding: 28px 0 20px;
   }
   .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-  /* La mascotte remplace l'ancien point vert du logo. */
   .brand .mascotte-entete { width: 36px; height: 36px; flex: none; margin: -3px 0; }
   .brand span { font-family: var(--font-heading); font-weight: 800; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; }
 
@@ -99,7 +94,6 @@
     border-radius: 999px; padding: 10px 16px; background: var(--color-neutral-100); color: var(--color-text);
   }
   .input:focus { outline: 2px solid var(--color-accent2-800); outline-offset: 1px; }
-  /* Focus clavier visible sur les boutons, liens et cases (pas au clic souris). */
   :focus-visible { outline: 2px solid var(--color-accent2-800); outline-offset: 2px; }
 
   .card {
@@ -108,12 +102,8 @@
   }
   .card, .habit-row, .mascotte-card, .note-card, .streak-card, .manage-row, .modal, .visite-bulle { border: 1px solid var(--color-neutral-300); }
 
-  /* ---- Today ---- */
   .today-grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 40px; align-items: start; }
   .eyebrow { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-neutral-600); }
-  /* Titres faits de chiffres (date, semaine, année) : réglage d'avant le tableau blanc,
-     repris plus bas. Les chiffres de Gochi Hand sont remplacés par ceux de Schibsted
-     Grotesk partout où sert --font-heading (famille « Trak Chiffres », fonts/fonts.css). */
   h1.big, h1.num, h2.num { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.02em; text-transform: none; }
   h1.big { font-size: 34px; margin: 6px 0 4px; }
   .summary { font-size: 15px; color: var(--color-neutral-700); margin: 0 0 24px; }
@@ -145,9 +135,6 @@
   .goal-bar { height: 100%; border-radius: 999px; background: var(--color-accent-500); }
   .goal-bar.full { background: var(--color-accent2-500); }
 
-  /* ---- Mascotte ---- */
-  /* Les couleurs arrivent par les variables --m-corps / --m-ombre / --m-clair
-     posees sur chaque <svg> : un seul dessin pour toutes les teintes. */
   .mascotte { display: block; overflow: visible; }
   .mascotte .m-corps { fill: var(--m-corps); }
   .mascotte .m-ombre { fill: var(--m-ombre); }
@@ -159,7 +146,6 @@
   .mascotte.humeur-endormie .m-joue { opacity: .3; }
   .mascotte .m-tige { fill: none; stroke: var(--color-accent2-800); stroke-width: 2.4; stroke-linecap: round; }
   .mascotte .m-feuille { fill: var(--color-accent2-400); stroke: var(--color-accent2-800); stroke-width: 1.6; stroke-linejoin: round; }
-  /* Balancement lent, clignement rare : on doit a peine le remarquer. */
   .mascotte .m-balance { transform-box: view-box; transform-origin: 50% 94%; animation: m-balance 4.8s ease-in-out infinite; }
   .mascotte.humeur-ravie .m-balance { animation-duration: 3.2s; }
   .mascotte.humeur-endormie .m-balance { animation: m-souffle 3.6s ease-in-out infinite; }
@@ -167,7 +153,6 @@
   .mascotte .m-z { opacity: .7; animation: m-z 3.6s ease-in-out infinite; }
   .mascotte .m-etincelle { animation: m-scintille 2.6s ease-in-out infinite; }
   .mascotte .m-etincelle + .m-etincelle { animation-delay: 1.3s; }
-  /* Petit saut quand on coche une habitude. */
   .mascotte .m-saut { transform-box: view-box; transform-origin: 50% 96%; }
   .mascotte.saute .m-saut { animation: m-saut .55s cubic-bezier(.3,.7,.4,1); }
   .mascotte.fixe * { animation: none; }
@@ -192,7 +177,6 @@
   .mascotte-card-texte { flex: 1; min-width: 150px; }
   .mascotte-record { font-size: 13px; color: var(--color-neutral-600); margin: 0 0 12px; line-height: 1.4; }
 
-  /* Modale « Personnaliser » */
   .modal.modal-large { max-width: 540px; }
   .mascotte-apercu {
     display: flex; justify-content: center; padding: 14px 0 10px; margin-bottom: 16px;
@@ -230,7 +214,6 @@
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
 
-  /* Toast de deblocage */
   .toast-zone {
     position: fixed; left: 0; right: 0; bottom: 20px; z-index: 60;
     display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
@@ -250,8 +233,6 @@
   .toast .btn-ghost { color: var(--color-neutral-100); font-size: 18px; line-height: 1; padding: 6px 10px; }
   .toast .btn-ghost:hover { color: var(--color-text); }
 
-  /* Visite guidee : un "trou" lumineux autour de l'element explique (son
-     ombre geante assombrit tout le reste) et une bulle de texte a cote. */
   .visite { position: fixed; inset: 0; z-index: 70; }
   .visite[hidden] { display: none; }
   .visite.sans-cible { background: rgba(43,38,32,.55); }
@@ -268,8 +249,6 @@
     transition: top .3s ease, left .3s ease;
   }
   .visite-bulle:focus { outline: none; }
-  /* Guide interactif : la page reste visible et défilable ; seules la bulle et la zone
-     éclairée d'une étape « à vous » répondent (le tri est fait en JS). */
   .visite { pointer-events: none; }
   .visite-bulle { pointer-events: auto; }
   .visite-faire { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--color-accent-200); font-size: 14px; line-height: 1.45; color: var(--color-text); }
@@ -278,7 +257,6 @@
   .visite-faire.fait strong { color: #22672e; }
   .visite-progres { height: 4px; margin: 14px 0 0; border-radius: 2px; background: var(--color-neutral-200); overflow: hidden; }
   .visite-progres span { display: block; height: 100%; background: var(--color-accent-500); transition: width .3s ease; }
-  /* Étape « à vous » : un contour qui respire autour de la zone à toucher. */
   .visite.attend .visite-trou { outline: 3px solid var(--color-accent-500); outline-offset: 3px; animation: trou-appel 1.4s ease-in-out infinite; }
   @keyframes trou-appel { 0%, 100% { outline-offset: 3px; outline-color: rgba(29,78,216,1); } 50% { outline-offset: 8px; outline-color: rgba(29,78,216,.35); } }
   @media (prefers-reduced-motion: reduce) { .visite.attend .visite-trou { animation: none; } .visite-progres span { transition: none; } }
@@ -293,22 +271,17 @@
   .visite-actions .spacer { margin-left: auto; }
   .visite-actions .btn-ghost { color: var(--color-neutral-700); }
   @media (max-width: 560px) {
-    /* Sur telephone la bulle se pose en bas de l'ecran, pleine largeur. */
     .visite-bulle { left: 16px !important; right: 16px; top: auto !important; bottom: calc(16px + env(safe-area-inset-bottom)); width: auto; }
-    /* Quand la zone expliquée est en bas (barre d'onglets), la bulle passe en haut. */
     .visite-bulle.en-haut { top: calc(16px + env(safe-area-inset-top)) !important; bottom: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
     .visite-trou, .visite-bulle { transition: none; }
   }
 
-  /* ---- Week ---- */
   .bilan-switch { display: flex; gap: 8px; margin-bottom: 22px; }
   .bilan-switch[hidden] { display: none; }
   .bilan-switch .compte { margin-left: 4px; font-weight: 400; opacity: .7; }
   .histo-plus { margin-top: 8px; }
-  /* Safari iPhone donne au champ date une largeur et une hauteur à lui : il débordait sur
-     « Contexte » et dépassait les autres champs. On le ramène à la taille des autres. */
   input[type="date"].input { -webkit-appearance: none; appearance: none; min-width: 0; display: block; text-align: left; }
   input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin: 0; }
   .week-head-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin-bottom: 22px; }
@@ -336,7 +309,6 @@
   .note-name { font-size: 14px; font-weight: 600; }
   .note-text { font-size: 14px; color: var(--color-neutral-700); flex: 1; min-width: 180px; }
 
-  /* ---- Year ---- */
   .year-card { padding: 24px; overflow-x: auto; }
   .year-inner { min-width: 760px; }
   .month-row { display: flex; gap: 3px; margin-bottom: 6px; }
@@ -354,7 +326,6 @@
   .streak-card .num { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; font-size: 30px; line-height: 1.1; margin-top: 6px; color: var(--color-accent-700); }
   .streak-card .detail { font-size: 12px; color: var(--color-neutral-600); }
 
-  /* ---- Manage ---- */
   .manage-wrap { max-width: 620px; }
   .manage-row { background: var(--color-neutral-100); border-radius: var(--radius-lg); padding: 12px 16px; box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
   .manage-row .input:first-child { flex: 1; min-width: 160px; }
@@ -367,7 +338,6 @@
   .manage-dist { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-neutral-700); cursor: pointer; }
   .manage-dist input { width: 16px; height: 16px; accent-color: var(--color-accent2-600); margin: 0; }
 
-  /* ---- Natation : metres d'une seance ---- */
   .metres { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--color-neutral-700); }
   .metres .input { width: 96px; padding: 6px 12px; text-align: right; font-variant-numeric: tabular-nums; }
   .stat-card + .stat-card { background: var(--color-accent-200); }
@@ -375,7 +345,6 @@
   .stat-card + .stat-card .big-num { color: var(--color-text); }
   .stat-card .stat-detail { font-size: 13px; margin: 8px 0 0; color: var(--color-neutral-700); }
 
-  /* ---- Chronos ---- */
   .chrono-form { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr); gap: 12px 14px; align-items: end; }
   .chrono-form .field { margin: 0; }
   .chrono-form .field-large { grid-column: span 3; }
@@ -427,7 +396,6 @@
   .histo .passages { display: block; font-size: 12px; font-weight: 400; color: var(--color-neutral-600); white-space: normal; margin-top: 2px; }
   .chrono-form .field-passages { grid-column: 1 / -1; }
 
-  /* Objectif de temps */
   .rp-card .objectif { font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-neutral-300); color: var(--color-accent-700); }
   .rp-card .objectif.atteint { color: var(--color-accent2-800); font-weight: 600; }
   .obj-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
@@ -437,7 +405,6 @@
   .courbe .objectif-ligne { stroke: var(--color-accent-700); stroke-width: 1.5; stroke-dasharray: 6 5; }
   .courbe .objectif-txt { font-family: var(--font-mono); font-size: 11px; fill: var(--color-accent-700); }
 
-  /* Competitions */
   .compet-carte .compet-j { font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; font-size: 40px; line-height: 1; margin-top: 8px; }
   .compet-carte .compet-nom { font-size: 15px; font-weight: 600; margin: 8px 0 2px; }
   .compet-info { font-size: 13px; color: var(--color-neutral-600); margin: 0; }
@@ -465,12 +432,10 @@
   .ev-choix:hover { background: var(--color-neutral-200); }
   .ev-choix input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-accent2-600); }
   .ev-choix:has(input:checked) { background: var(--color-accent2-200); border-color: var(--color-accent2-600); }
-  /* Épreuve qui n'existe pas dans ce bassin (100 m 4 nages en 50 m). */
   .ev-choix:has(input:disabled) { color: var(--color-neutral-600); border-style: dashed; background: none; cursor: not-allowed; text-decoration: line-through; }
   .ev-note { font-size: 13px; color: var(--color-neutral-700); margin: 8px 0 0; }
   .ev-note[hidden] { display: none; }
 
-  /* Fiche pour l'entraineur : invisible a l'ecran, seule visible a l'impression. */
   #fiche { color: #000; background: #fff; font-family: var(--font-body); }
   #fiche h1 { font-size: 22px; text-transform: none; margin: 0 0 4px; }
   #fiche h2 { font-size: 15px; margin: 22px 0 8px; }
@@ -494,7 +459,6 @@
   .pied { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--color-neutral-300);
     font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
   .pied a { color: var(--color-neutral-700); text-underline-offset: 3px; padding: 7px 0; }
-  /* Présentation visible sans compte (aussi ce que lisent les moteurs de recherche). */
   .presentation { margin-top: 56px; max-width: 62ch; }
   .presentation h2 { margin: 0 0 10px; }
   .presentation p { margin: 0 0 10px; color: var(--color-neutral-700); line-height: 1.55; }
@@ -503,23 +467,17 @@
   .presentation[hidden] { display: none; }
   .pied a:hover { color: var(--color-accent-700); }
 
-  /* ---- Compte & synchronisation ---- */
   .account-btn { display: flex; align-items: center; gap: 8px; }
   .account-btn .who { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sync-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-neutral-400); flex: none; }
-  /* Vert = à jour. Le rouge des aimants est réservé à l'échec, sinon on croit à une erreur. */
   .sync-dot.ok { background: #2f8a3e; }
   .sync-dot.busy { background: var(--color-accent-500); animation: sync-pulse 1s ease-in-out infinite; }
   .sync-dot.err { background: var(--color-accent2-600); }
-  /* Fenêtre du compte : les trois actions secondaires l'une sous l'autre, alignées à gauche. */
   .compte-liens { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--color-neutral-200); }
   .compte-liens .btn { padding-left: 0; padding-right: 0; color: var(--color-text); }
   .compte-liens .btn:hover { background: none; text-decoration: underline; }
   .compte-liens .btn-alerte { color: var(--color-accent2-600); }
   @keyframes sync-pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
-  /* Si le système demande moins d'animations : plus de clignotement pendant la synchro,
-     mascotte immobile (ni balancement, ni clignement, ni saut) et toast sans glissement.
-     Les transitions de couleur (0,15 s) restent, elles aident à voir ce qui change. */
   @media (prefers-reduced-motion: reduce) {
     .sync-dot.busy { animation: none; opacity: .6; }
     .mascotte, .mascotte * { animation: none !important; }
@@ -563,19 +521,14 @@
   p { line-height: 1.5; }
   .p-muted { font-size: 14px; color: var(--color-neutral-700); margin: 0 0 22px; }
 
-  /* ---- Responsive ---- */
   @media (max-width: 860px) {
     .today-grid { grid-template-columns: 1fr; }
     aside.side { position: static; }
   }
-  /* Avec la carte mascotte, la colonne de droite depasse la hauteur des petits
-     ecrans : collee en haut, son bas deviendrait inaccessible. */
   @media (max-height: 760px) {
     aside.side { position: static; }
   }
   @media (max-width: 560px) {
-    /* Telephone : les onglets passent dans une barre fixee en bas, a portee de pouce (comme une
-       appli), et l'en-tete ne garde que le logo, le compte et les réglages : 166 px d'en-tete -> environ 75. */
     .wrap { padding: 0 14px calc(96px + env(safe-area-inset-bottom)); }
     header.app-header { padding: calc(14px + env(safe-area-inset-top)) 0 12px; gap: 10px; flex-wrap: nowrap; }
     .divider { margin-bottom: 20px; }
@@ -592,8 +545,6 @@
       color: var(--color-neutral-600); white-space: nowrap;
     }
     nav.tabs .btn:hover { background: var(--color-neutral-200); border-color: transparent; }
-    /* Onglet actif : texte en gras et petit trait de couleur (jaune sous le libellé, voir plus bas ;
-       pas de pastille : « Aujourd'hui » n'y tiendrait pas). */
     nav.tabs .btn.active { background: none; color: var(--color-text); font-weight: 700; }
     nav.tabs .btn.active::before {
       content: ""; position: absolute; top: -7px; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px;
@@ -605,24 +556,19 @@
     .btn-ghost { min-height: 42px; }
     h1.big, h1 { font-size: 24px; }
     .habit-row, .card { padding: 14px 16px; }
-    /* Sous 16 px, Safari iPhone zoome toute la page des qu'on touche un champ. */
     .input { font-size: 16px; }
-    /* Cibles tactiles d'au moins 44 px. */
     .check { width: 44px; height: 44px; font-size: 17px; }
     .habit-row { padding: 12px 14px; }
     .habit-row .top { gap: 12px; }
     .note-toggle { padding: 10px 8px; }
-    /* Aujourd'hui : les cartes sous les habitudes, plus serrées. */
     aside.side { gap: 12px; }
     .stat-card { padding: 16px; }
     .stat-card .big-num { font-size: 32px; }
     .stat-card .stat-detail { font-size: 12px; }
     .compet-carte .compet-j { font-size: 32px; }
-    /* Annee : les series sur deux colonnes. */
     .streak-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .streak-card { padding: 14px 16px; }
     .streak-card .num { font-size: 24px; }
-    /* Chronos : records sur deux colonnes, objectif sur une ligne. */
     .rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .rp-card { padding: 12px 14px; }
     .rp-card .num { font-size: 23px; }
@@ -635,7 +581,6 @@
     .chrono-form { grid-template-columns: 1fr 1fr; }
     .chrono-form .field-large, .chrono-form .field-epreuve { grid-column: 1 / -1; }
     .chrono-form .chrono-actions { grid-column: 1 / -1; }
-    /* Telephone : contexte replie sous la date, lieu masque (il reste dans la bulle de la courbe). */
     .histo .col-lieu, .histo .col-ctx { display: none; }
     .compet-form { grid-template-columns: 1fr 1fr; }
     .compet-form .field-nom { grid-column: 1 / -1; }
@@ -644,7 +589,6 @@
     .compet-ligne .btn-ghost { margin-left: auto; }
     .histo .ctx-mobile { display: block; }
     .histo td, .histo th { padding-right: 8px; }
-    /* Semaine : le nom de l'habitude au-dessus de ses sept cases, qui prennent toute la largeur. */
     .week-table { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 6px; min-width: 0; }
     .week-table > div:first-child, .week-table .total { display: none; }
     .week-table .rowname { grid-column: 1 / -1; padding: 8px 0 0; }
@@ -654,13 +598,6 @@
     .month-label { width: 9px; font-size: 11px; }
   }
 
-  /* ===== Identité « tableau blanc » (2026-11-14) =====
-     Trak se lit comme le tableau de séance du bord de bassin : titres et
-     grands nombres au feutre bleu, aimants rouges pour ce qui est fait,
-     rebord gris foncé en bas. Le texte courant est en Schibsted Grotesk,
-     la police du portfolio. Plus de petites majuscules espacées. */
-  /* Graisse 500 : Gochi Hand n'a qu'un 400 (rien n'est épaissi artificiellement sous 600),
-     les chiffres Schibsted prennent un trait proche de celui du feutre. */
   h1, h2 { font-family: var(--font-heading); font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--color-accent-500); line-height: 1.05; }
   h1 { font-size: 40px; }
   h2 { font-size: 28px; }
@@ -675,14 +612,11 @@
   .btn { font-size: 14px; font-weight: 600; border-radius: 8px; }
   .input { border-radius: 8px; }
   .ev-choix { border-radius: 8px; }
-  /* Feuilles posées sur le tableau : pas d'ombre floue, un trait net. */
   .card, .habit-row, .mascotte-card, .note-card, .streak-card, .manage-row, .rp-card { box-shadow: none; border: 1.5px solid var(--color-neutral-300); }
   .stat-card { border: 1.5px solid var(--color-accent2-300); }
   .stat-card + .stat-card { border-color: #b8c9f5; }
-  /* Les aimants : ronds, bord épais, rouges et en relief une fois posés. */
   .check, .week-cell { border: 3px solid var(--color-text); }
   .check.done, .week-cell.done { background: var(--color-accent2-500); border-color: var(--color-accent2-500); color: #fff; box-shadow: inset -4px -5px 0 rgba(0,0,0,.2); }
-  /* Grands nombres aux couleurs du feutre (les chiffres eux-mêmes en Schibsted Grotesk, plus lisibles). */
   .stat-card .big-num, .streak-card .num, .compet-carte .compet-j { font-family: var(--font-heading); font-weight: 500; letter-spacing: 0; font-variant-numeric: normal; }
   .stat-card .big-num { color: var(--color-accent2-600); font-size: 52px; }
   .stat-card + .stat-card .big-num { color: var(--color-accent-500); }
@@ -690,16 +624,13 @@
   .rp-card .num { color: var(--color-accent-700); }
   .divider { height: 2px; background: var(--color-accent-500); }
   .btn-primary, .btn-primary:hover { color: #fff; }
-  /* La mascotte garde sa feuille verte. */
   .mascotte .m-tige { stroke: #315e2c; }
   .mascotte .m-feuille { fill: #9ed08d; stroke: #315e2c; }
-  /* Rappel du portfolio dans le pied de page. */
   .pied { font-size: 14px; align-items: center; }
   .pied .auteur { display: inline-flex; align-items: center; gap: 8px; color: var(--color-text); font-weight: 600; }
   .pied .auteur svg { width: 22px; height: 22px; }
   @media (max-width: 560px) {
     h1.big, h1 { font-size: 34px; }
-    /* Le rebord du tableau : la barre d'onglets, en gris foncé. */
     nav.tabs { background: var(--color-text); border-top: 0; box-shadow: none; }
     nav.tabs .btn { color: #c9ccd1; font-size: 13px; }
     nav.tabs .btn:hover { background: #2b2e34; }
@@ -707,15 +638,12 @@
     nav.tabs .btn.active::before { top: auto; bottom: 6px; background: #ffe066; border-radius: 3px; }
   }
 
-  /* ===== Jours passés et séances multiples (2026-11-16) ===== */
-  /* Écran du jour : la date, puis les flèches pour remonter aux jours passés. */
   .jour-tete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
   .jour-titre { margin-right: auto; }
   .jour-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .jour-nav .jour-fleche { min-width: 44px; padding: 8px 12px; font-size: 18px; line-height: 1; }
   .jour-nav .btn:disabled { opacity: .4; cursor: default; }
   .jour-nav .btn:disabled:hover { background: var(--color-neutral-100); border-color: var(--color-neutral-400); }
-  /* Le contenu du jour entre du côté d'où l'on vient ; en mouvement réduit, simple fondu. */
   .jour-entre { animation: jour-entre .22s cubic-bezier(.2,.7,.3,1); }
   .jour-entre.depuis-gauche { --jour-dx: -14px; }
   .jour-entre.depuis-droite { --jour-dx: 14px; }
@@ -724,14 +652,12 @@
   @media (prefers-reduced-motion: reduce) {
     .jour-entre { animation-name: jour-fondu; }
   }
-  /* Mètres : une case par séance (trois au plus), alignées sous le nom de l'habitude. */
   .seances { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 0 48px; }
   .seance { display: inline-flex; align-items: center; gap: 2px; }
   .seances .metres { margin-top: 0; font-variant-numeric: tabular-nums; }
   .seance-retirer { padding: 4px 10px; font-size: 18px; font-weight: 400; line-height: 1; color: var(--color-neutral-700); }
   .seances-total { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .seance-plus { padding: 8px 10px; }
-  /* Semaine : l'en-tête d'un jour passé ouvre ce jour. */
   .week-table .jour-lien {
     display: block; width: 100%; font: inherit; color: inherit; background: none; border: 0;
     border-radius: 8px; padding: 4px 0; cursor: pointer; transition: background .15s;
@@ -747,10 +673,8 @@
     .week-table .jour-lien { min-height: 44px; }
   }
 
-  /* ===== Chronos : Records / Compétitions, modification, compétitions passées (2026-11-16) ===== */
   .chronos-tete h1 { margin-bottom: 14px; }
   .chronos-switch { margin-bottom: 18px; }
-  /* Des temps attendent d'être entrés : un petit aimant rouge sur « Compétitions ». */
   .point-a-saisir { display: inline-block; width: 9px; height: 9px; margin-left: 4px; border-radius: 50%; background: var(--color-accent2-500); vertical-align: 1px; }
   .chrono-ajouter { margin-bottom: 18px; }
   .form-tete { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 0 2px; }
@@ -773,7 +697,6 @@
   .histo-wrap { min-width: 0; max-width: 100%; }
   .histo tr.en-edition td { background: var(--color-accent-200); }
   .hors-rp { font-size: 12px; font-weight: 400; color: var(--color-neutral-600); }
-  /* Temps limites : sous la limite en rouge « fait », au-dessus en bleu, comme gain et perte. */
   .sous { color: var(--color-accent2-800); font-weight: 600; }
   .dessus { color: var(--color-accent-700); }
   .compet-evs li { flex-wrap: wrap; }
@@ -794,12 +717,10 @@
   .compet-form .chrono-actions { flex-wrap: wrap; align-items: center; gap: 10px; }
   .compet-form .chrono-actions .form-msg { margin: 0; }
   .compet-form .chrono-actions .form-msg[hidden] { display: none; }
-  /* Rappel « Entrez vos temps de … » sur l'écran du jour. */
   .saisie-carte { margin: 0 0 16px; border-color: var(--color-accent2-400); }
   .saisie-titre { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
   .saisie-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
   .saisie-actions .btn-ghost { color: var(--color-accent-700); }
-  /* Saisie rapide : une ligne par épreuve engagée. */
   .saisie-form { margin-bottom: 8px; border-color: var(--color-accent2-400); }
   .saisie-form .form-tete { margin-bottom: 4px; }
   .saisie-aide { margin: 0 0 14px; }
@@ -830,15 +751,12 @@
     .chrono-form.avec-compet .field-cid, .chrono-form.avec-compet .field-lieu { grid-column: 1 / -1; }
     .chrono-form .input, .saisie-form .input, .compet-form .input { min-height: 44px; }
     .form-tete .btn-ghost, .chrono-retour .btn-ghost, .compet-boutons .btn, .saisie-actions .btn, .histo .col-actions .btn-ghost { min-height: 44px; }
-    /* Téléphone : « Supprimer » passe dans le formulaire de modification, la ligne garde « Modifier ». */
     .histo .col-suppr { display: none; }
     .histo .col-actions .btn-ghost { padding: 6px 4px; }
     .compet-boutons { width: 100%; justify-content: flex-start; margin-left: 0; }
     .compet-ligne .compet-boutons, .compet-ligne .compet-boutons .btn-ghost { margin-left: 0; }
     .compet-boutons > .btn-ghost:first-child { margin-left: -10px; }
-    /* « Relais (départ lancé) » ne tient pas dans une demi-largeur : date et contexte en pleine largeur. */
     .chrono-form .field-date, .chrono-form .field-ctx { grid-column: 1 / -1; }
-    /* Historique : le contexte et la compétition passent à la ligne sous la date au lieu d'élargir le tableau. */
     .histo .ctx-mobile { white-space: normal; max-width: 34vw; }
     .compet-passee-tete .compet-corps { flex-basis: 100%; }
     .limites-grille { grid-template-columns: 1fr 1fr; }
@@ -849,13 +767,11 @@
     .saisie-faite { grid-template-columns: 1fr auto auto; }
     .saisie-faite .saisie-ev { grid-column: auto; }
   }
-  /* ===== Saison : séries en semaines, histogramme du volume (2026-11-16) ===== */
   .saison-tete { margin-bottom: 6px; }
   .saison-nav { display: flex; gap: 8px; }
   .saison-nav .btn:disabled { opacity: .4; cursor: default; }
   .saison-nav .btn:disabled:hover { background: var(--color-neutral-100); border-color: var(--color-neutral-400); }
   .saison-resume { margin: 0 0 18px; }
-  /* Pas de chiffres tabulaires ici : dans Schibsted, ils espacent aussi la virgule et le point (« 75 , 5 »). */
   .saison-resume strong { color: var(--color-text); }
   .vol-carte { margin-top: 22px; }
   .vol-lecture { margin: 0 0 10px; font-size: 14px; color: var(--color-neutral-700); min-height: 1.5em; }
@@ -871,9 +787,7 @@
   .vol-graph .barre.en-cours { fill: #8fa9ec; }
   .vol-graph .barre.sel { fill: var(--color-accent2-500); }
   .vol-graph .bande { fill: var(--color-accent-200); }
-  /* Valeur posée au-dessus des barres, détourée de blanc pour rester lisible sur une barre voisine. */
   .vol-graph .valeur { font-family: var(--font-body); font-size: 12px; font-weight: 700; fill: var(--color-text); stroke: var(--color-neutral-100); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
-  /* Premier tracé : les barres montent depuis l'axe ; en mouvement réduit, simple fondu. */
   .vol-graph svg.entree .barre { transform-box: fill-box; transform-origin: 50% 100%; animation: barre-monte .45s cubic-bezier(.2,.7,.3,1) both; }
   @keyframes barre-monte { from { transform: scaleY(0); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
@@ -892,8 +806,6 @@
     .streak-card .num .unite { font-size: 13px; }
   }
 
-  /* ===== Réglages, sauvegarde, compte (2026-11-16) ===== */
-  /* Bouton Réglages de l'en-tête : une roue dentée, qui tourne d'un huitième une fois l'écran ouvert. */
   .icone-btn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; }
   .icone-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round;
     transition: transform .35s cubic-bezier(.2,.7,.3,1); }
@@ -909,7 +821,6 @@
   .reglages-bloc .form-msg { margin-top: 12px; }
   .btn-alerte { color: var(--color-accent2-600); }
   .btn-alerte:hover { background: var(--color-accent2-200); border-color: var(--color-accent2-300); color: var(--color-accent2-800); }
-  /* Fenêtre du compte : appareils repliés, confirmation de la suppression. */
   .appareils { margin-top: 20px; border-top: 1px solid var(--color-neutral-200); }
   .appareils summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--color-neutral-700); }
   .appareils summary:hover { color: var(--color-accent-700); }
@@ -924,7 +835,6 @@
   }
   @media (max-width: 560px) {
     .icone-btn { width: 44px; height: 44px; }
-    /* Avec le bouton Réglages, l'adresse du compte se coupe plus tôt pour que l'en-tête tienne sur une ligne. */
     .account-btn .who { max-width: 92px; }
     .reglages-bloc { margin-top: 28px; }
     .reglages-actions .btn { flex: 1 1 100%; }
@@ -934,28 +844,23 @@
     .ac-confirme { padding: 8px 0; }
   }
 
-  /* ===== Aujourd'hui allégé, mascotte aux kilomètres (2026-11-16) ===== */
-  /* Volume nagé : toujours en bleu (il était la 2e carte, après la réussite partie dans Bilan). */
   .stat-card.volume-carte { background: var(--color-accent-200); border-color: #b8c9f5; }
   .stat-card.volume-carte .eyebrow { color: var(--color-accent-700); }
   .stat-card.volume-carte .big-num { color: var(--color-accent-500); }
   .objectifs-carte .eyebrow { margin: 0 0 16px; }
   aside.side .saisie-carte { margin: 0; }
-  /* Mascotte : une bande compacte en bas de la colonne. */
   .mascotte-card { flex-wrap: nowrap; gap: 14px; padding: 12px 16px; }
   .mascotte-card-img { width: 72px; height: 72px; }
   .mascotte-card-texte { min-width: 0; }
   .mascotte-km { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
   .mascotte-card { align-items: flex-start; }
   .mascotte-card .mascotte-record { margin: 2px 0 10px; }
-  /* Bilan > Semaine : objectifs tenus sur 4 semaines. */
   .reussite-carte { max-width: 440px; margin: 22px 0 0; }
   @media (max-width: 860px) and (min-width: 561px) {
     .mascotte-card { max-width: 560px; }
   }
   @media (max-width: 560px) {
     .today-grid { gap: 20px; }
-    /* Volume : le nombre à droite du titre, une carte basse au lieu d'un grand bloc. */
     .stat-card.volume-carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 12px 16px; }
     .stat-card.volume-carte .eyebrow { grid-column: 1; grid-row: 1; }
     .stat-card.volume-carte .stat-detail { grid-column: 1; grid-row: 2; margin-top: 2px; }
@@ -963,7 +868,6 @@
     .objectifs-carte .eyebrow { margin-bottom: 12px; }
     .objectifs-carte .goal-item { margin-bottom: 10px; }
     .objectifs-carte .goal-head { margin-bottom: 4px; }
-    /* Mascotte : dessin à gauche, texte et bouton à droite. */
     .mascotte-card { align-items: flex-start; padding: 12px 14px; gap: 12px; }
     .mascotte-card-img, .mascotte-card-img .mascotte { width: 56px; height: 56px; }
     .mascotte-card-texte { flex: 1 1 0; }
@@ -971,25 +875,16 @@
     .mascotte-card-texte .btn { min-height: 44px; }
     .reussite-carte { max-width: none; margin-top: 18px; }
   }
-  /* Titres : pas de mot seul sur la dernière ligne (« 25 / m »). */
   h1, h2 { text-wrap: balance; }
-  /* iPhone : la page passe sous l'heure et la batterie (viewport-fit=cover), et iOS floute ce qui
-     défile dessous. Une bande pleine, de la couleur du fond, couvre cette zone : le contenu
-     disparaît net sous la barre d'état au lieu d'y devenir flou. Hauteur nulle ailleurs. */
   .bande-statut {
     position: fixed; top: 0; left: 0; right: 0; z-index: 45; pointer-events: none;
     height: env(safe-area-inset-top, 0px); background: var(--color-bg);
   }
-  /* iOS floute aussi une trentaine de pixels SOUS l'heure : dès qu'on a défilé, la bande
-     descend d'autant (rien sur un écran sans encoche : min(…, 0) = 0). Au repos elle reste
-     courte, sinon elle cacherait l'en-tête. */
   html.defile .bande-statut {
     height: calc(env(safe-area-inset-top, 0px) + min(36px, env(safe-area-inset-top, 0px)));
   }
-  /* Ce qu'on fait défiler jusqu'en haut (guide, ancres) s'arrête sous la bande, pas dessous. */
   html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + min(36px, env(safe-area-inset-top, 0px)) + 12px); }
   @media (max-width: 560px) {
-    /* Cibles tactiles de 44 px au moins : boutons, champs, cases de la semaine. */
     .btn, .btn-ghost { min-height: 44px; }
     .input { min-height: 44px; }
     .chrono-form .input, .compet-form .input, .obj-form .field .input, .saisie-form .input { height: 44px; }
@@ -1069,19 +964,12 @@
 (function () {
   "use strict";
 
-  // Habitudes de depart d'un nageur. dist = 1 : on y note aussi les metres nages.
-  // Identifiants nouveaux (prefixe n-) : Sync.run retire celles qu'on n'a jamais
-  // touchees quand on rejoint un compte qui a deja ses habitudes.
   const DEFAULT_HABITS = [
     { id: "n-seance", name: "Séance de natation", goal: 5, dist: 1 },
     { id: "n-prepa", name: "Prépa physique / gainage", goal: 3 },
     { id: "n-etirements", name: "Étirements", goal: 5 }
   ];
-  // « Dormir 8 h ou plus » (n-sommeil) et « Boire 1,5 L d'eau » (n-eau) ne sont plus
-  // proposées aux nouveaux venus (2026-11-16). Ceux qui les ont gardées les conservent :
-  // elles vivent dans leur stockage local et sur le serveur, pas dans cette liste.
 
-  // Epreuves officielles, regroupees par nage. Identifiant = "<distance>-<nage>".
   const NAGES = [
     { id: "nl", nom: "nage libre", distances: [50, 100, 200, 400, 800, 1500] },
     { id: "dos", nom: "dos", distances: [50, 100, 200] },
@@ -1095,12 +983,9 @@
     const e = EPREUVES.find((x) => x.id === id);
     return e ? e.nom : id;
   }
-  // Le 100 m 4 nages ne se nage qu'en bassin de 25 m : refusé en 50 m.
   const SEUL_25 = ["100-4n"];
   function epreuvePossible(ev, pool) { return !(pool === 50 && SEUL_25.includes(ev)); }
   const MSG_100_4N = "Le 100 m 4 nages n'existe qu'en bassin de 25 m.";
-  // Contexte d'un chrono (champ comp) : 1 compétition, 0 entraînement, 2 relais en départ
-  // lancé. Un relais n'est pas comparable : il ne compte ni pour le record ni pour l'objectif.
   const CONTEXTES = [[1, "Compétition"], [0, "Entraînement"], [2, "Relais (départ lancé)"]];
   function contexteDe(c) { return c === 2 ? 2 : c ? 1 : 0; }
   function libelleContexte(c) { const k = contexteDe(c); return CONTEXTES.find((x) => x[0] === k)[1]; }
@@ -1129,10 +1014,6 @@
     return DEFAULT_HABITS.map((h, i) => ({ id: h.id, name: h.name, goal: h.goal, dist: h.dist || 0, pos: i, u: 0 }));
   }
 
-  // --- Temps de course : centiemes <-> texte ------------------------------
-  // Accepte « 1:05.32 », « 1'05"32 », « 65,32 », « 32.4 » (dixiemes) ou « 28 ».
-  // Le pave numerique de l'iPhone n'a que la virgule : « 1,05,32 » (trois nombres,
-  // secondes sur deux chiffres) se lit aussi 1:05.32.
   function parseTemps(s) {
     const brut = String(s || "").trim();
     const m = brut.match(/^(\d{1,2})\s*[:'h.,]\s*(\d{2})\s*[:.,"]\s*(\d{1,2})$/)
@@ -1149,7 +1030,6 @@
     const min = Math.floor(t / 6000), sec = Math.floor((t % 6000) / 100), cs = t % 100;
     return min ? min + ":" + p(sec) + "." + p(cs) : sec + "." + p(cs);
   }
-  // Ecart en secondes, signe explicite : « −0.84 s » (plus rapide) ou « +1.20 s ».
   function formatEcart(cs) {
     const s = (Math.abs(cs) / 100).toFixed(2);
     return (cs < 0 ? "−" : cs > 0 ? "+" : "±") + s + " s";
@@ -1165,42 +1045,24 @@
 
   const State = {
     tab: "today",
-    // Dernier écran ouvert dans l'onglet « Bilan » (Semaine ou Saison, id « year »), rouvert au retour.
     bilan: "week",
     today: ymd(new Date()),
-    // Jour affiché par l'écran « Aujourd'hui » : aujourd'hui, ou un jour passé à compléter.
     jour: ymd(new Date()),
-    // Sens du dernier changement de jour (-1 ou 1), pour l'entrée du contenu ; consommé au rendu.
     sensJour: 0,
-    // « id|jour » de l'habitude où l'on vient d'ouvrir un champ de séance en plus (pas encore rempli).
     seancePlus: null,
     weekOffset: 0,
-    // Saison affichée dans Bilan : 0 = en cours (1er septembre → 31 août), -1 = la précédente…
     saisonOffset: 0,
     openNote: null,
     newName: "",
-    // Écran « Réglages » (State.tab = "reglages") : l'onglet d'où on l'a ouvert, rouvert par « Retour ».
     avantReglages: "today",
-    // Message sous « Sauvegarde » (téléchargée, restaurée, fichier refusé).
     sauvegardeMsg: "", sauvegardeMsgType: "",
     habits: defaultHabits(),
     log: {},
-    // Habitudes supprimees : { id: { u } }. Conservees pour que la suppression
-    // se propage aux autres appareils au lieu d'etre "reparee" par eux.
     gone: {},
-    // Chronos : { id: { ev, pool, t (centiemes), d, comp (0, 1 ou 2 = relais), lieu, sp, cid?, u } } ;
-    // { del: 1, u } une fois supprime. cid = identifiant de la competition ou le temps a ete nage.
-    // tx = marque locale, jamais envoyee : relais ou cid pas encore gardes par le serveur (ancienne API).
     times: {},
-    // Objectifs (k: "obj", data: { t }) et competitions (k: "comp", data: { nom, d, lieu, pool, evs,
-    // lim?: { epreuve: temps limite }, fermee?: 1 = rappel « Entrez vos temps » ferme }).
     items: {},
     chrono: { sel: "", ev: "100-nl", pool: 25, comp: 1, msg: "", msgType: "", brouillon: null, objMsg: "", objMsgType: "", compMsg: "", compMsgType: "", compOuvert: false, vuePool: 0, histoTout: false,
-      // vue : « records » ou « compets » ; formOuvert : formulaire d'ajout déplié ; edit : id du temps
-      // en cours de modification ; compEdit : id de la compétition modifiée ; annuler : { type: "t" | "c",
-      // id, avant } pour défaire la dernière modification ; saisie : id de la compétition en saisie rapide.
       vue: "records", formOuvert: false, edit: null, compEdit: null, annuler: null, saisie: null, saisieMsg: "", saisieMsgType: "", saisieB: null },
-    // Ce qui reste a envoyer au serveur.
     dirtyH: {},
     dirtyE: {},
     dirtyT: {},
@@ -1226,13 +1088,11 @@
           return;
         }
       }
-    } catch (e) { /* stockage indisponible */ }
+    } catch (e) {}
     State.log = {};
     persist();
   }
 
-  // Donnees enregistrees avant l'arrivee de la synchronisation : on les horodate
-  // maintenant et on les marque a envoyer, pour qu'elles remontent au compte.
   function migrateToSync() {
     const t = nowMs();
     State.habits.forEach((h, i) => {
@@ -1244,8 +1104,6 @@
     persist();
   }
 
-  // Carnet d'essai du guide : pendant le guide, on manipule des données d'exemple ;
-  // rien n'est enregistré ni synchronisé, et le vrai carnet revient à la fin.
   const Essai = { actif: false, copie: null };
 
   function persist() {
@@ -1256,7 +1114,7 @@
         habits: State.habits, log: State.log, gone: State.gone, times: State.times, items: State.items,
         dirtyH: State.dirtyH, dirtyE: State.dirtyE, dirtyT: State.dirtyT, dirtyI: State.dirtyI
       }));
-    } catch (e) { /* ignore */ }
+    } catch (e) {}
   }
 
   function findHabit(id) {
@@ -1271,7 +1129,6 @@
   function nextPos() {
     return State.habits.reduce((m, h) => Math.max(m, h.pos || 0), -1) + 1;
   }
-  // Marque une habitude comme modifiee localement et programme l'envoi.
   function touchHabit(h) {
     h.u = nowMs();
     State.dirtyH[h.id] = 1;
@@ -1280,23 +1137,17 @@
 
   function isDone(id, day) { const e = State.log[id + "|" + day]; return !!(e && e.done); }
 
-  // Une entrée = une habitude un jour donné : { done, note, m, s?, u }. m est le total
-  // des mètres du jour ; s, la liste des mètres de chaque séance, n'existe qu'à partir
-  // de deux séances (3 au plus). Les anciens clients et l'ancienne API ne lisent que m.
   const MAX_SEANCES = 3;
   function totalSeances(liste) { return Math.min(100000, liste.reduce((a, x) => a + x, 0)); }
-  // Mètres de chaque séance d'une entrée : [] si rien, [m] pour une seule séance.
   function seancesDe(e) {
     if (!e || e.del) return [];
     if (Array.isArray(e.s) && e.s.length > 1) return e.s.slice();
     return e.m ? [e.m] : [];
   }
-  // Nettoie une liste reçue (serveur, stockage) : 3 nombres au plus, 0 à 100 000 chacun.
   function nettoyerSeances(s) {
     if (!Array.isArray(s)) return [];
     return s.slice(0, MAX_SEANCES).map((x) => Math.max(0, Math.min(100000, Math.round(Number(x) || 0))));
   }
-  // Réécrit l'entrée id|day en gardant ce qu'on ne change pas, et la met en file d'envoi.
   function ecrireEntree(id, day, maj) {
     const k = id + "|" + day;
     const prev = State.log[k] && !State.log[k].del ? State.log[k] : null;
@@ -1310,7 +1161,6 @@
   }
   function toggle(id, day) {
     const e = ecrireEntree(id, day, { done: !isDone(id, day) });
-    // La mascotte saute quand on coche, et un palier franchi ici merite un toast.
     Mascotte.action = true;
     Mascotte.saute = e.done;
     persist(); Sync.schedule(); render();
@@ -1319,15 +1169,11 @@
     ecrireEntree(id, day, { note: note });
     persist(); Sync.schedule();
   }
-  // Distance nagee : une liste de seances (une case par seance). Saisir des metres
-  // coche l'habitude ; les effacer ne la decoche pas (on a pu nager sans compter).
-  // Une seance videe disparait de la liste.
   function majSeances(id, day, liste) {
     const gardees = liste.map((x) => Math.max(0, Math.min(100000, Math.round(Number(x) || 0)))).filter((x) => x > 0).slice(0, MAX_SEANCES);
     const total = totalSeances(gardees);
     const avant = isDone(id, day);
     ecrireEntree(id, day, { done: avant || total > 0, m: total, s: gardees.length > 1 ? gardees : undefined });
-    // Des mètres notés ici peuvent débloquer une tenue (toast) ; la mascotte saute si l'habitude vient d'être cochée.
     Mascotte.action = true;
     if (!avant && total > 0) Mascotte.saute = true;
     persist(); Sync.schedule(); render();
@@ -1343,13 +1189,11 @@
     majSeances(id, day, liste);
   }
   function metersOf(id, day) { const e = State.log[id + "|" + day]; return e && !e.del && e.m ? e.m : 0; }
-  // Nombre de vraies seances avec distance d'une entree (0 sans metres).
   function nbSeances(id, day) {
     const e = State.log[id + "|" + day];
     if (!metersOf(id, day)) return 0;
     return Math.max(1, seancesDe(e).filter((x) => x > 0).length);
   }
-  // Metres nages sur [debut, debut + n jours[, toutes habitudes « distance » confondues.
   function volume(debut, n) {
     let total = 0, seances = 0;
     for (let i = 0; i < n; i++) {
@@ -1363,7 +1207,6 @@
     return { total: total, seances: seances };
   }
 
-  // --- Jour affiché par l'écran « Aujourd'hui » ------------------------------
   function ecartJours(day) {
     return Math.round((new Date(State.today + "T12:00:00") - new Date(day + "T12:00:00")) / 864e5);
   }
@@ -1378,10 +1221,6 @@
     renderToday();
   }
 
-  // --- Séries et réussite, jugées sur l'objectif de la semaine ----------------
-  // Une semaine (lundi → dimanche) est « tenue » quand l'habitude y est cochée au moins
-  // goal jours. Un jour de repos prévu ne casse donc rien : 5 jours sur 7 suffisent pour
-  // un objectif de 5.
   function compteSemaine(id, lundi) {
     let c = 0;
     for (let i = 0; i < 7; i++) if (isDone(id, ymd(addDays(lundi, i)))) c++;
@@ -1389,7 +1228,6 @@
   }
   function objectifDe(h) { return Math.max(1, Math.min(7, Number(h && h.goal) || 1)); }
   function semaineTenue(h, lundi) { return compteSemaine(h.id, lundi) >= objectifDe(h); }
-  // Premier jour coché d'une habitude (« AAAA-MM-JJ »), ou "" s'il n'y en a aucun.
   function premiereCoche(id) {
     let min = "";
     const pre = id + "|";
@@ -1402,8 +1240,6 @@
     });
     return min;
   }
-  // Série en cours, en semaines consécutives tenues. La semaine en cours compte dès que
-  // l'objectif y est atteint, et ne casse pas la série tant qu'elle n'est pas finie.
   function streak(id) {
     const h = findHabit(id);
     if (!h) return 0;
@@ -1416,7 +1252,6 @@
     }
     return n;
   }
-  // Record : la plus longue suite de semaines tenues, semaine en cours comprise si elle l'est.
   function best(id) {
     const h = findHabit(id);
     const debut = h ? premiereCoche(id) : "";
@@ -1431,9 +1266,6 @@
     return m;
   }
   function libelleSemaines(n) { return n + " semaine" + (n > 1 ? "s" : ""); }
-  // Objectifs tenus sur les 4 dernières semaines complètes (la semaine en cours n'y est pas) :
-  // somme, sur les habitudes, de min(jours cochés, objectif), divisée par la somme des objectifs.
-  // Tenir tous ses objectifs donne 100 %, même avec des jours de repos.
   function reussite4Semaines() {
     const lundi = mondayOf(new Date(State.today + "T12:00:00"));
     let tenu = 0, vise = 0;
@@ -1447,22 +1279,17 @@
     }
     return { pct: vise ? Math.round(tenu / vise * 100) : 0, tenu: tenu, vise: vise, du: addDays(lundi, -28), au: addDays(lundi, -1) };
   }
-  // « du 19 oct. au 15 nov. », ou « du 3 au 9 nov. » dans un même mois (sans point final ajouté).
   function periodeCourte(a, b) {
     const memeMois = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
     const jour = (d) => d.getDate() === 1 ? "1er" : String(d.getDate());
     return "du " + jour(a) + (memeMois ? "" : " " + MONTHS[a.getMonth()]) + " au " + jour(b) + " " + MONTHS[b.getMonth()];
   }
 
-  // --- Saison sportive : du 1er septembre au 31 août ---------------------------
-  // decalage 0 = la saison qui contient aujourd'hui, -1 la précédente, etc.
   function saison(decalage) {
     const t = new Date(State.today + "T12:00:00");
     const an = (t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1) + (decalage || 0);
     return { an: an, debut: new Date(an, 8, 1, 12), fin: new Date(an + 1, 7, 31, 12), nom: an + "-" + (an + 1) };
   }
-  // Mètres nagés (habitudes « Compter les mètres ») du jour du au jour au, inclus (« AAAA-MM-JJ »),
-  // en un seul passage sur le journal. Mêmes règles que volume().
   function metresEntre(du, au) {
     const dist = {};
     State.habits.forEach((h) => { if (h.dist) dist[h.id] = 1; });
@@ -1476,11 +1303,9 @@
     });
     return total;
   }
-  // Mètres nagés depuis le début de la saison en cours (1er septembre), aujourd'hui compris.
   function metresSaison() {
     return metresEntre(ymd(saison(0).debut), State.today);
   }
-  // Premier jour du journal où quelque chose est noté (coche ou mètres), ou "".
   function premierJourNote() {
     let min = "";
     Object.keys(State.log).forEach((k) => {
@@ -1500,7 +1325,6 @@
   }
 
   function renderTabs() {
-    // « Bilan » regroupe Semaine et Saison : un seul onglet, un sélecteur en haut de l'écran.
     const bilan = State.tab === "week" || State.tab === "year";
     if (bilan) State.bilan = State.tab;
     document.querySelectorAll(".tabs .btn").forEach((b) => {
@@ -1513,7 +1337,6 @@
       b.classList.toggle("active", actif);
       b.setAttribute("aria-pressed", String(actif));
     });
-    // Réglages : un écran ouvert depuis l'en-tête, aucun onglet de la barre n'est alors actif.
     const rg = document.getElementById("reglages-btn");
     rg.classList.toggle("active", State.tab === "reglages");
     rg.setAttribute("aria-pressed", String(State.tab === "reglages"));
@@ -1523,12 +1346,6 @@
     if (State.tab === "year") caleAnnee(); else SaisonVue.vu = false;
   }
 
-  // Écran « Aujourd'hui » : le jour State.jour (aujourd'hui par défaut, ou un jour passé
-  // qu'on complète). Coches, mètres et note s'appliquent à ce jour ; la mascotte et la
-  // prochaine compétition restent comptées depuis aujourd'hui.
-  // Colonne de côté (sous les habitudes sur téléphone) : compétition, rappel des temps,
-  // volume et objectifs de la semaine, puis la mascotte. Les objectifs tenus sur
-  // 4 semaines sont dans Bilan > Semaine.
   function renderToday() {
     const el = document.getElementById("view-today");
     if (State.jour > State.today) State.jour = State.today;
@@ -1543,11 +1360,9 @@
     const quand = estAuj ? "aujourd'hui" : ecart === 1 ? "hier" : "ce jour-là";
     const titre = affiche.getDate() + " " + MONTHS[affiche.getMonth()]
       + (affiche.getFullYear() !== today.getFullYear() ? " " + affiche.getFullYear() : "");
-    // Après un changement de jour, le contenu entre du côté d'où l'on vient (une seule fois).
     const entree = State.sensJour ? " jour-entre" + (State.sensJour < 0 ? " depuis-gauche" : " depuis-droite") : "";
     State.sensJour = 0;
 
-    // Objectifs et volume : la semaine du jour affiché.
     const monday = mondayOf(affiche);
     const semaineEnCours = ymd(monday) === ymd(mondayOf(today));
     const goalsHtml = State.habits.map((h) => {
@@ -1568,7 +1383,6 @@
       const noteOpen = State.openNote === h.id || !!entry.note;
       let metres = "";
       if (h.dist) {
-        // Une case par séance ; « + séance » ouvre une case vide (pas encore enregistrée).
         const liste = seancesDe(entry);
         const champs = liste.length ? liste.slice() : [0];
         if (State.seancePlus === k && liste.length && liste.length < MAX_SEANCES) champs.push(0);
@@ -1629,10 +1443,8 @@
         </aside>
       </div>`;
 
-    // Après une compétition : « Entrer les temps » ouvre la saisie rapide, « Masquer » ferme le rappel.
     el.querySelectorAll('[data-action="saisie-ouvrir"]').forEach((b) => b.addEventListener("click", () => ouvrirSaisie(b.dataset.id)));
     el.querySelectorAll('[data-action="rappel-fermer"]').forEach((b) => b.addEventListener("click", () => fermerRappel(b.dataset.id)));
-    // Tous les gestes s'appliquent au jour dessiné (jour), pas à celui qu'on afficherait entre-temps.
     el.querySelectorAll('[data-action="toggle"]').forEach((b) => b.addEventListener("click", () => toggle(b.dataset.id, jour)));
     el.querySelectorAll('[data-action="note-toggle"]').forEach((b) => b.addEventListener("click", () => {
       State.openNote = State.openNote === b.dataset.id ? null : b.dataset.id;
@@ -1646,7 +1458,6 @@
         const id = inp.dataset.id, i = Number(inp.dataset.i) || 0;
         const deja = seancesDe(State.log[id + "|" + jour]).length;
         if (i >= deja && i > 0) {
-          // Case d'une séance en plus : rien n'est écrit tant qu'elle reste vide.
           if (!(Number(inp.value) > 0)) return;
           State.seancePlus = null;
         }
@@ -1670,21 +1481,16 @@
     const nav = { "jour-prec": () => ymd(addDays(affiche, -1)), "jour-suiv": () => ymd(addDays(affiche, 1)), "jour-auj": () => State.today };
     el.querySelectorAll(".jour-nav [data-action]").forEach((b) => b.addEventListener("click", () => {
       allerJour(nav[b.dataset.action]());
-      // Le bouton a été redessiné : le focus revient sur son remplaçant (ou sur « jour précédent »).
       const suite = el.querySelector('.jour-nav [data-action="' + b.dataset.action + '"]:not([disabled])')
         || el.querySelector('.jour-nav [data-action="jour-prec"]');
       if (suite) suite.focus();
     }));
 
-    // renderToday passe apres chaque changement (coche, ajout, suppression,
-    // renommage) : c'est ici qu'on tient la mascotte a jour, carte et en-tete.
     const etat = etatMascotte();
     renderMascotteCarte(etat);
     majMascotte(etat);
   }
 
-  // Carte « Nagé cette semaine », seulement s'il existe une habitude qui compte les metres.
-  // Sur un jour passé, c'est la semaine de ce jour (enCours = false).
   function volumeCarte(monday, enCours) {
     if (!State.habits.some((h) => h.dist)) return "";
     const v = volume(monday, 7);
@@ -1706,7 +1512,6 @@
     const weekDays = [];
     for (let i = 0; i < 7; i++) weekDays.push(ymd(addDays(wStart, i)));
 
-    // En-tête de colonne : toucher un jour passé l'ouvre dans l'écran du jour (mètres, note).
     const headsHtml = DOW.map((d, i) => {
       const jd = addDays(wStart, i), day = ymd(jd);
       const dn = jd.getDate();
@@ -1746,7 +1551,6 @@
       ? weekNotes.map((n) => `<div class="note-card"><span class="note-when">${esc(n.when)}</span><span class="note-name">${esc(n.name)}</span><span class="note-text">${esc(n.note)}</span></div>`).join("")
       : `<p class="p-muted" style="margin:0">Aucune note cette semaine. Cliquez un jour en haut du tableau pour en ajouter une.</p>`;
 
-    // Objectifs tenus sur les 4 dernières semaines complètes (toujours comptées depuis aujourd'hui).
     const reussite = reussite4Semaines();
     const reussiteHtml = State.habits.length ? `<div class="stat-card reussite-carte">
         <p class="eyebrow">Objectifs tenus, 4 dernières semaines</p>
@@ -1788,9 +1592,6 @@
     el.querySelector('[data-action="week-next"]').addEventListener("click", () => { State.weekOffset = Math.min(0, State.weekOffset + 1); renderWeek(); });
   }
 
-  // Écran « Saison » (du 1er septembre au 31 août) : une case par jour, le volume nagé
-  // par semaine et les séries. State.saisonOffset = 0 pour la saison en cours, -1 la précédente…
-  // (l'identifiant interne de l'écran reste « year »).
   function renderYear() {
     const el = document.getElementById("view-year");
     if (State.saisonOffset > 0) State.saisonOffset = 0;
@@ -1818,7 +1619,6 @@
           : `<div class="year-cell" style="background:transparent"></div>`;
       }
       colsHtml += `<div class="year-col">${cellsHtml}</div>`;
-      // Mois de la colonne : celui de son premier jour dans la saison (la 1re colonne commence en août).
       const m = (colStart < s.debut ? s.debut : colStart).getMonth();
       const show = m !== lastMonth;
       lastMonth = m;
@@ -1833,7 +1633,6 @@
       if (State.habits.length && State.habits.every((h) => isDone(h.id, day))) full++;
     }
 
-    // Navigation : la saison précédente seulement si le journal remonte jusque-là.
     const premier = premierJourNote();
     const avant = !!premier && premier < du;
     const nav = avant || !enCours ? `<div class="saison-nav" role="group" aria-label="Changer de saison">
@@ -1849,12 +1648,10 @@
       ? (nage ? `<strong>${formatDistance(totalM)}</strong> nagés depuis le 1er septembre. ` : "") + parfaits + " depuis le début de la saison."
       : "Du 1er septembre " + s.an + " au 31 août " + (s.an + 1) + " : " + (nage ? `<strong>${formatDistance(totalM)}</strong> nagés, ` : "") + parfaits.toLowerCase() + ".";
 
-    // Volume par semaine : une barre par semaine de la saison (habitudes « Compter les mètres »).
     let volumeHtml = "";
     if (nage) {
       const choisissables = SaisonVue.semaines.filter((x) => !x.futur).length;
       if (SaisonVue.cle !== s.nom || SaisonVue.sel < 0 || SaisonVue.sel >= choisissables) {
-        // Au départ : la dernière semaine nagée (ou la semaine en cours si rien n'est noté).
         let sel = choisissables - 1;
         for (let i = choisissables - 1; i >= 0; i--) if (SaisonVue.semaines[i].m) { sel = i; break; }
         SaisonVue.sel = sel;
@@ -1913,8 +1710,6 @@
     caleAnnee();
   }
 
-  // Mètres et séances de chaque semaine de la saison s (les colonnes de la grille, lundi → dimanche).
-  // Les jours hors saison des semaines du bord ne comptent pas : la somme des barres égale le total.
   function semainesSaison(s) {
     const debut = mondayOf(s.debut);
     const n = Math.round((mondayOf(s.fin) - debut) / (7 * 864e5)) + 1;
@@ -1941,8 +1736,6 @@
     return semaines;
   }
 
-  // État du graphique du volume : semaines de la saison affichée et barre choisie.
-  // vu = déjà dessiné depuis l'ouverture de l'écran : les barres ne montent qu'au premier tracé.
   const SaisonVue = { semaines: [], sel: -1, cle: "", vu: false };
 
   function texteSemaine(x) {
@@ -1954,14 +1747,11 @@
     return m ? (m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km" : "0";
   }
 
-  // Histogramme SVG dessiné à la largeur réelle de son conteneur (le texte garde sa taille
-  // sur téléphone). Sans effet tant que l'écran est caché : redessiné à l'ouverture.
   function dessinerVolumeSaison() {
     const box = document.getElementById("vol-saison");
     if (!box || !box.clientWidth) return;
     const sem = SaisonVue.semaines, N = sem.length;
     if (!N) return;
-    // Déjà tracé à cette largeur avec cette semaine choisie : on garde le tracé (et son animation d'entrée).
     const cle = box.clientWidth + "|" + SaisonVue.sel;
     if (box.dataset.cle === cle && box.firstElementChild) return;
     box.dataset.cle = cle;
@@ -1969,7 +1759,6 @@
     const W = box.clientWidth, H = etroit ? 170 : 210;
     const g = { l: 44, r: 4, t: 22, b: 24 };
     const max = sem.reduce((a, x) => Math.max(a, x.m), 0);
-    // Graduations rondes en km : 4 intervalles au plus.
     const pasKm = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100].find((p) => max / 1000 / p <= 4) || 250;
     const pas = pasKm * 1000;
     const haut = Math.max(pas, Math.ceil(max / pas) * pas);
@@ -1982,14 +1771,12 @@
       const y = Y(v).toFixed(1);
       grille += `<line class="grille" x1="${g.l}" x2="${W - g.r}" y1="${y}" y2="${y}"/><text class="axe" x="${g.l - 8}" y="${y}" dy="4" text-anchor="end">${formatKm(v)}</text>`;
     }
-    // Mois sous l'axe : un repère au 1er de chaque mois (un mois sur deux si la place manque).
     let mois = "";
     const unSurDeux = pw * 4.35 < 34;
     sem.forEach((x, i) => {
-      // Le 1er d'un mois tombe dans cette semaine quand son dimanche est un 1er à 7.
       const debutMois = i === 0 ? x.de : (x.a.getDate() <= 7 ? x.a : null);
       if (!debutMois) return;
-      const rang = (debutMois.getMonth() + 4) % 12; // septembre = 0
+      const rang = (debutMois.getMonth() + 4) % 12;
       if (unSurDeux && rang % 2) return;
       const xm = X(i).toFixed(1);
       mois += `<line class="repere" x1="${xm}" x2="${xm}" y1="${H - g.b}" y2="${H - g.b + 4}"/><text class="axe" x="${xm}" y="${H - 6}">${MONTHS[debutMois.getMonth()]}</text>`;
@@ -2003,7 +1790,6 @@
       const cls = "barre" + (x.enCours ? " en-cours" : "") + (i === SaisonVue.sel ? " sel" : "");
       barres += `<rect class="${cls}" style="animation-delay:${Math.min(i * 6, 320)}ms" x="${(X(i) + pw * 0.14).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5, pw * 0.72).toFixed(1)}" height="${Math.max(1, bas - y).toFixed(1)}" rx="${Math.min(2, pw * 0.2).toFixed(1)}"/>`;
     });
-    // Repère de la semaine choisie : bande claire derrière, valeur au-dessus de la barre.
     let choix = "", valeur = "";
     const xs = sem[SaisonVue.sel];
     if (xs) {
@@ -2040,8 +1826,6 @@
     dessinerVolumeSaison();
   }
 
-  // Souris : survol ; doigt : toucher ou glisser le long des barres (le défilement vertical reste libre) ;
-  // clavier : flèches, Début, Fin, Page préc./suiv. (4 semaines).
   function brancherVolumeSaison() {
     const box = document.getElementById("vol-saison");
     if (!box) return;
@@ -2062,10 +1846,6 @@
     });
   }
 
-  // Sur un écran étroit la grille de la saison défile de côté : on l'ouvre sur les
-  // dernières semaines (aujourd'hui aux trois quarts) plutôt que sur septembre.
-  // Sans effet tant que l'onglet est caché (largeur nulle) : rappelé à l'ouverture,
-  // qui redessine aussi l'histogramme du volume à la bonne largeur.
   function caleAnnee() {
     dessinerVolumeSaison();
     const carte = document.querySelector("#view-year .year-card");
@@ -2075,16 +1855,12 @@
     carte.scrollLeft = Math.max(0, x - carte.clientWidth * 0.75);
   }
 
-  // --- Écran « Réglages » ------------------------------------------------------
-  // Ouvert par la roue dentée de l'en-tête (ce n'est pas un onglet de la barre) : habitudes,
-  // sauvegarde, compte, et « Vider toutes les données ». « Retour » rouvre l'onglet d'avant.
   function ouvrirReglages() {
     if (State.tab === "reglages") return;
     State.avantReglages = State.tab;
     State.tab = "reglages";
     renderTabs();
     window.scrollTo(0, 0);
-    // Le libellé du retour dépend de l'onglet quitté : l'écran a pu être dessiné avant.
     const retour = document.querySelector("#view-reglages .reglages-retour");
     if (retour) retour.innerHTML = `<span aria-hidden="true">←</span> ${esc(libelleRetour())}`;
     const w = document.querySelector("#view-reglages .reglages-wrap");
@@ -2122,8 +1898,6 @@
         <button type="button" class="btn" data-action="compte-ouvrir">Se connecter</button>
       </div>`;
   }
-  // Seule la partie Compte change à la connexion ou à la synchro : on ne redessine qu'elle,
-  // pour ne pas effacer un nom d'habitude en cours de saisie.
   function majCompteReglages() {
     const el = document.getElementById("reglages-compte");
     if (el) el.innerHTML = compteReglagesHtml();
@@ -2202,7 +1976,6 @@
       </div>`;
   }
 
-  // Gestes de l'écran Réglages, branchés une seule fois sur la section (le contenu est redessiné).
   function wireReglages() {
     document.getElementById("reglages-btn").addEventListener("click", () => {
       if (State.tab === "reglages") fermerReglages(); else ouvrirReglages();
@@ -2226,7 +1999,6 @@
         const v = Math.max(1, Math.min(7, Number(inp.value) || 1));
         h.goal = v;
         inp.value = v;
-        // L'objectif juge aussi les séries et les objectifs tenus : écran du jour et saison à refaire.
         touchHabit(h); renderToday(); renderYear();
       } else if (act === "dist") {
         h.dist = inp.checked ? 1 : 0;
@@ -2251,8 +2023,6 @@
         const nameInput = document.getElementById("new-habit-name");
         const n = nameInput.value.trim();
         if (!n) return;
-        // Identifiant aleatoire : deux appareils peuvent creer une habitude
-        // en meme temps sans se retrouver avec le meme id.
         const id = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         const h = { id: id, name: n.slice(0, 120), goal: 5, dist: 0, pos: nextPos(), u: nowMs() };
         State.habits.push(h);
@@ -2279,11 +2049,6 @@
     });
   }
 
-  // --- Sauvegarde complète dans un fichier JSON ---------------------------------
-  // Format 1 : { app: "trak", format: 1, date (ISO), habits: [{ id, name, goal, dist, pos }],
-  // log: { "habitude|AAAA-MM-JJ": { done, note, m, s? } }, times: { id: { ev, pool, t, d, comp, lieu, sp, cid? } },
-  // items: { id: { k, data } } (objectifs k « obj », compétitions k « comp ») }.
-  // Ni horodatages ni marques de synchro : à la restauration, tout est daté du moment et part au compte.
   const SAUVEGARDE_FORMAT = 1;
   const RE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
   const RE_CID = /^[A-Za-z0-9:_-]{1,64}$/;
@@ -2343,8 +2108,6 @@
     }
   }
 
-  // Lit et nettoie un fichier de sauvegarde. Renvoie { ok: true, d } ou { ok: false, err }.
-  // Mêmes bornes que le serveur (store.php) : un fichier retouché à la main ne peut rien glisser d'invalide.
   function validerSauvegarde(texte) {
     const etranger = { ok: false, err: "Ce fichier n'est pas une sauvegarde Trak. Choisissez un fichier « trak-sauvegarde-….json » téléchargé depuis les Réglages." };
     let o;
@@ -2421,9 +2184,6 @@
     lecteur.readAsText(f);
   }
 
-  // Remplace les données locales par celles de la sauvegarde. Ce qui n'y est pas est supprimé
-  // (avec une trace, comme « Vider toutes les données »), tout est daté de maintenant et mis en
-  // file d'envoi : une fois connecté, le compte et les autres appareils prennent la sauvegarde.
   function appliquerSauvegarde(d) {
     const t = nowMs();
     const ids = new Set(d.habits.map((h) => h.id));
@@ -2451,8 +2211,6 @@
     persist(); Sync.schedule(200); renderAll();
   }
 
-  // Après la suppression du compte, les données restent ici : tout est remis en file d'envoi,
-  // pour partir vers un compte qu'on créerait plus tard sur cet appareil.
   function toutAEnvoyer() {
     State.habits.forEach((h) => { State.dirtyH[h.id] = 1; });
     Object.keys(State.log).forEach((k) => { if (!State.log[k].del) State.dirtyE[k] = 1; });
@@ -2486,17 +2244,9 @@
     placerVisite();
   }
 
-  /* =========================================================================
-     Chronos : les temps realises, par epreuve et par bassin (25 et 50 m ne se
-     comparent pas). Le meilleur temps d'un couple epreuve + bassin est le
-     record personnel (RP) ; la courbe montre la progression.
-     ========================================================================= */
   function tempsVivants() {
     return Object.keys(State.times).map((id) => Object.assign({ id: id }, State.times[id])).filter((x) => !x.del);
   }
-  // Temps d'une epreuve dans un bassin, du plus ancien au plus recent ; chacun
-  // marque rp s'il battait tous ceux d'avant (le premier compte comme RP).
-  // Les relais (départ lancé) en sont exclus : ils ne comptent ni pour le RP ni pour la courbe.
   function serie(ev, pool) {
     const liste = tempsVivants().filter((x) => x.ev === ev && x.pool === pool && x.comp !== 2)
       .sort((a, b) => a.d.localeCompare(b.d) || a.u - b.u);
@@ -2504,15 +2254,12 @@
     liste.forEach((x) => { x.rp = x.t < meilleur; if (x.rp) meilleur = x.t; });
     return liste;
   }
-  // Tous les temps d'une épreuve dans un bassin, relais compris, du plus ancien au plus récent ;
-  // rp vient de serie (un relais ne l'est jamais).
   function historique(ev, pool) {
     const rp = new Set(serie(ev, pool).filter((x) => x.rp).map((x) => x.id));
     return tempsVivants().filter((x) => x.ev === ev && x.pool === pool)
       .sort((a, b) => a.d.localeCompare(b.d) || a.u - b.u)
       .map((x) => Object.assign(x, { rp: rp.has(x.id) }));
   }
-  // Une épreuve qui n'a que des relais garde sa carte (best = null) : ses temps restent consultables.
   function records() {
     const groupes = {};
     tempsVivants().forEach((x) => { const k = x.ev + "|" + x.pool; (groupes[k] = groupes[k] || []).push(x); });
@@ -2528,7 +2275,6 @@
     });
   }
 
-  // --- Objectifs et competitions : « items » synchronises ------------------
   function itemsDe(kind) {
     return Object.keys(State.items).map((id) => Object.assign({ id: id }, State.items[id]))
       .filter((x) => !x.del && x.k === kind && x.data);
@@ -2549,7 +2295,6 @@
     const x = State.items[cleObjectif(ev, pool)];
     return x && !x.del && x.data && x.data.t > 0 ? x.data.t : null;
   }
-  // « Objectif 1:05.00 · encore 1.51 s », ou « atteint ».
   function texteObjectif(best, obj) {
     if (!obj) return "";
     if (!best) return "Objectif " + formatTemps(obj);
@@ -2563,7 +2308,6 @@
   function competsAVenir() {
     return itemsDe("comp").filter((c) => c.data.d >= State.today).sort((a, b) => a.data.d.localeCompare(b.data.d));
   }
-  // Compétitions passées : la plus récente en premier. Elles restent, avec les temps qui y ont été nagés.
   function competsPassees() {
     return itemsDe("comp").filter((c) => c.data.d < State.today).sort((a, b) => b.data.d.localeCompare(a.data.d));
   }
@@ -2574,25 +2318,20 @@
     const c = cid && State.items[cid];
     return c && !c.del && c.k === "comp" && c.data ? Object.assign({ id: cid }, c) : null;
   }
-  // Temps rattachés à une compétition, dans l'ordre des épreuves.
   function tempsDeCompet(cid) {
     const ordre = (ev) => EPREUVES.findIndex((e) => e.id === ev);
     return tempsVivants().filter((x) => x.cid === cid).sort((a, b) => ordre(a.ev) - ordre(b.ev) || a.d.localeCompare(b.d));
   }
-  // Épreuves engagées qui n'ont encore aucun temps rattaché à la compétition.
   function epreuvesSansTemps(c) {
     const faites = new Set(tempsDeCompet(c.id).map((x) => x.ev));
     return (c.data.evs || []).filter((ev) => !faites.has(ev));
   }
-  // Compétition dont on attend les temps : finie depuis 7 jours au plus (le jour même compris),
-  // rappel pas fermé, au moins une épreuve engagée sans temps. La plus récente d'abord.
   function competASaisir() {
     return itemsDe("comp").filter((c) => {
       const j = joursAvant(c.data.d);
       return j <= 0 && j >= -7 && !c.data.fermee && epreuvesSansTemps(c).length;
     }).sort((a, b) => b.data.d.localeCompare(a.data.d))[0] || null;
   }
-  // Compétitions à 7 jours au plus d'une date, la plus proche d'abord (choix du rattachement).
   function competsProches(d) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return [];
     const t = new Date(d + "T12:00:00").getTime();
@@ -2601,10 +2340,6 @@
   }
   function libelleJours(n) { return n === 0 ? "Aujourd'hui" : n === 1 ? "Demain" : "J-" + n; }
 
-  // --- Temps de passage ---------------------------------------------------
-  // Temps cumules tous les 50 m, separes par des espaces, « ; » ou « / » (la virgule
-  // sert aussi de decimale : « 31,20, 1:06,51 » marche grace a l'espace qui suit).
-  // Le temps final peut etre repete en dernier : il est retire. null = illisible.
   function parsePassages(texte, ev, t) {
     const brut = String(texte || "").trim();
     if (!brut) return [];
@@ -2620,7 +2355,6 @@
     for (let i = 0; i < sp.length; i++) if (sp[i] >= t || (i && sp[i] <= sp[i - 1])) return null;
     return sp;
   }
-  // Passages complets : le temps de chaque 50 m ; incomplets : les cumules tels quels.
   function textePassages(x) {
     if (!x.sp || !x.sp.length) return "";
     if (x.sp.length === Number(x.ev.split("-")[0]) / 50 - 1) {
@@ -2640,8 +2374,6 @@
     if (el) el.scrollIntoView({ block: "start", behavior: mouvementReduit() ? "auto" : "smooth" });
   }
 
-  // Ajoute un temps, ou enregistre la modification du temps C.edit : même identifiant,
-  // u = maintenant, et la version d'avant est gardée pour « Annuler la modification ».
   function enregistrerTemps() {
     const C = State.chrono;
     const val = (id) => { const c = document.getElementById(id); return c ? c.value : ""; };
@@ -2652,7 +2384,6 @@
     const lieu = val("ch-lieu").trim().slice(0, 120);
     const cid = competDe(val("ch-cid")) ? val("ch-cid") : "";
     C.ev = ev; C.pool = pool; C.comp = comp;
-    // Ce qui a ete tape survit au redessin en cas d'erreur.
     C.brouillon = { temps: val("ch-temps"), d: d, lieu: val("ch-lieu"), pass: val("ch-pass"), cid: cid };
     const erreur = (m, champ) => {
       C.msg = m; C.msgType = "err"; C.annuler = null; renderChronos();
@@ -2708,7 +2439,6 @@
     const champ = document.getElementById("ch-temps");
     if (champ) champ.focus({ preventScroll: true });
   }
-  // Ferme le formulaire (et abandonne une modification en cours, rien n'est écrit).
   function fermerFormTemps() {
     const C = State.chrono;
     const edite = C.edit;
@@ -2719,7 +2449,6 @@
     if (retour) retour.focus();
   }
 
-  // Défait la dernière modification d'un temps ou d'une compétition (nouvelle version, u = maintenant).
   function annulerModif() {
     const C = State.chrono, A = C.annuler;
     if (!A) return;
@@ -2767,8 +2496,6 @@
     renderChronos(); renderToday();
   }
 
-  // Ajoute une compétition, ou enregistre la modification de C.compEdit (même identifiant).
-  // Temps limites facultatifs, par épreuve engagée : data.lim = { "100-pap": 6600 }.
   function enregistrerCompet() {
     const C = State.chrono;
     const form = document.getElementById("compet-form");
@@ -2841,7 +2568,6 @@
     renderChronos(); renderToday();
   }
 
-  // --- Après une compétition : saisie rapide de tous ses temps -------------
   function ouvrirSaisie(cid) {
     if (!competDe(cid)) return;
     const C = State.chrono;
@@ -2859,7 +2585,6 @@
       || document.querySelector('[data-action="chronos-vue"][data-vue="compets"]');
     if (retour) retour.focus();
   }
-  // Le rappel de l'écran Aujourd'hui, fermé pour de bon (sur tous les appareils).
   function fermerRappel(cid) {
     const c = competDe(cid);
     if (!c) return;
@@ -2927,8 +2652,6 @@
     if (suite) suite.focus();
   }
 
-  // Ligne d'une épreuve sur la carte de la prochaine compétition : RP, temps limite et écart
-  // (ou l'objectif, sans temps limite).
   function ligneEpreuveCompet(c, ev) {
     const rp = meilleurTemps(ev, c.data.pool), obj = objectif(ev, c.data.pool);
     const lim = c.data.lim && c.data.lim[ev] > 0 ? c.data.lim[ev] : null;
@@ -2940,8 +2663,6 @@
     return `<li><span>${esc(nomEpreuve(ev))}</span><span class="temps">${detail}</span></li>`;
   }
 
-  // Carte « Prochaine compétition » de l'onglet Aujourd'hui : compte a rebours,
-  // et pour chaque epreuve engagee le record, le temps limite (ou l'objectif) dans ce bassin.
   function competCarte() {
     const c = competsAVenir()[0];
     if (!c) return "";
@@ -2955,7 +2676,6 @@
       </div>`;
   }
 
-  // Carte « Entrez vos temps de … » : jusqu'à 7 jours après une compétition.
   function saisieCarte() {
     const c = competASaisir();
     if (!c) return "";
@@ -2971,10 +2691,7 @@
       </div>`;
   }
 
-  // --- Pour l'entraineur : CSV et fiche a imprimer --------------------------
   function exporterCSV() {
-    // Point-virgule : le separateur qu'attend Excel en francais. Un texte qui commence
-    // par = + - @ serait lu comme une formule : on le neutralise d'une apostrophe.
     const cel = (v) => {
       let s = String(v);
       if (/^[=+\-@]/.test(s)) s = "'" + s;
@@ -3028,8 +2745,6 @@
     window.print();
   }
 
-  // Liste des compétitions qu'on peut rattacher à un temps nagé le jour d (à 7 jours près),
-  // plus celle déjà choisie si elle est plus loin.
   function optionsCompet(d, choisi) {
     const liste = competsProches(d);
     const garde = competDe(choisi);
@@ -3037,14 +2752,11 @@
     return `<option value="">${liste.length ? "Aucune" : "Aucune à 7 jours de cette date"}</option>`
       + liste.map((c) => `<option value="${esc(c.id)}"${c.id === choisi ? " selected" : ""}>${esc(c.data.nom)}, ${esc(dateCourte(c.data.d))}</option>`).join("");
   }
-  // Compétition du jour même, proposée d'office pour un temps en compétition ou en relais.
   function competDuJour(d) {
     const c = competsProches(d).find((x) => x.data.d === d);
     return c ? c.id : "";
   }
 
-  // Écran Chronos : deux parties, « Records » (ajout d'un temps, records, historique, export)
-  // et « Compétitions » (saisie rapide, à venir, ajout ou modification, passées et leurs temps).
   function renderChronos() {
     const el = document.getElementById("view-chronos");
     const C = State.chrono;
@@ -3079,8 +2791,6 @@
     const tous = records();
     const aucunTemps = !tempsVivants().length;
     if (!tous.some((r) => r.cle === C.sel)) C.sel = tous.length ? tous[0].cle : "";
-    // Records séparés par bassin : un seul bassin à l'écran, choisi par le sélecteur 25 m / 50 m.
-    // Au départ, celui du record sélectionné.
     if (C.vuePool !== 25 && C.vuePool !== 50) C.vuePool = C.sel ? Number(C.sel.split("|")[1]) : 25;
     const recs = tous.filter((r) => r.pool === C.vuePool);
     if (!recs.some((r) => r.cle === C.sel)) C.sel = recs.length ? recs[0].cle : "";
@@ -3088,7 +2798,6 @@
     const choixPool = tous.length ? `<div class="bilan-switch pool-switch" role="group" aria-label="Bassin des records">${[25, 50].map((p) =>
       `<button type="button" class="btn${p === C.vuePool ? " active" : ""}" data-action="vue-pool" data-pool="${p}" aria-pressed="${p === C.vuePool}">Bassin ${p} m <span class="compte">${nbPool(p)}</span></button>`).join("")}</div>` : "";
 
-    // Formulaire d'ajout replié derrière « Ajouter un temps », sauf tant qu'il n'y a aucun temps.
     const ouvert = !!(C.formOuvert || C.edit || aucunTemps);
     let formulaire = "";
     if (ouvert) {
@@ -3229,7 +2938,6 @@
     el.querySelectorAll('[data-action="chrono-form-fermer"]').forEach((b) => b.addEventListener("click", fermerFormTemps));
     if (form) {
       form.addEventListener("submit", (ev) => { ev.preventDefault(); enregistrerTemps(); });
-      // 100 m 4 nages choisi : l'option 50 m se grise et le bassin repasse à 25 m.
       el.querySelector("#ch-ev").addEventListener("change", () => {
         const ev = el.querySelector("#ch-ev").value, bassin = el.querySelector("#ch-pool");
         const interdit = !epreuvePossible(ev, 50);
@@ -3243,13 +2951,11 @@
         if (cid && !cid.value && Number(ctx.value) !== 0) { const auj = competDuJour(date.value); if (auj) cid.value = auj; }
       });
       if (cid) {
-        // La liste suit la date : seules les compétitions à 7 jours près sont proposées.
         date.addEventListener("change", () => {
           let choisi = cid.value;
           if (!choisi && Number(ctx.value) !== 0) choisi = competDuJour(date.value);
           cid.innerHTML = optionsCompet(date.value, choisi);
         });
-        // Rattacher à une compétition : contexte « Compétition » et lieu repris s'ils manquent.
         cid.addEventListener("change", () => {
           const c = competDe(cid.value);
           if (!c) return;
@@ -3296,7 +3002,6 @@
 
   function htmlCompets() {
     const C = State.chrono;
-    // Saisie rapide des temps d'une compétition : une ligne par épreuve engagée.
     let saisie = "";
     const cs = competDe(C.saisie);
     if (cs) {
@@ -3376,7 +3081,6 @@
       </div>`;
     }).join("");
 
-    // Formulaire d'ajout, ou de modification de C.compEdit (prérempli).
     const enEdition = competDe(C.compEdit);
     const F = enEdition ? enEdition.data : {};
     const coches = new Set(F.evs || []);
@@ -3431,10 +3135,8 @@
     form.addEventListener("submit", (ev) => { ev.preventDefault(); enregistrerCompet(); });
     el.querySelector("#compet-ajout").addEventListener("toggle", (ev) => {
       C.compOuvert = ev.target.open;
-      // Replier le formulaire pendant une modification revient à l'annuler.
       if (!ev.target.open && C.compEdit) fermerEditionCompet();
     });
-    // Temps limites : un champ par épreuve cochée, valeurs tapées gardées quand la liste change.
     const enEdition = competDe(C.compEdit);
     const limInit = enEdition && enEdition.data.lim ? enEdition.data.lim : {};
     const majLimites = () => {
@@ -3447,7 +3149,6 @@
       }).join("");
       form.querySelector("#co-limites").hidden = !evs.length;
     };
-    // Compétition en 50 m : les épreuves qui n'y existent pas ne se cochent plus.
     const coPool = el.querySelector("#co-pool");
     const majEpreuvesCompet = () => {
       const pool = Number(coPool.value) === 50 ? 50 : 25;
@@ -3465,9 +3166,6 @@
     majEpreuvesCompet();
   }
 
-  // Courbe SVG dessinee a la largeur reelle du conteneur (le texte garde sa
-  // taille sur telephone). Axe vertical inverse : un temps plus court monte.
-  // obj (facultatif) : ligne pointillee de l'objectif.
   function dessinerCourbe(s, obj) {
     const box = document.getElementById("courbe");
     if (!box || s.length < 2) return;
@@ -3480,12 +3178,11 @@
     let lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts);
     const marge = Math.max(10, (hi - lo) * 0.1);
     lo -= marge; hi += marge;
-    // Graduations rondes (0,5 s, 1 s, 2 s...) : 4 intervalles au plus, bornes calees dessus.
     const pas = [10, 20, 25, 50, 100, 200, 500, 1000, 2000, 3000, 6000, 12000, 30000].find((p) => (hi - lo) / p <= 4) || 60000;
     lo = Math.floor(lo / pas) * pas; hi = Math.ceil(hi / pas) * pas;
     const graduation = (t) => (pas % 100 === 0 ? formatTemps(t).replace(/\.00$/, "") : formatTemps(t));
     const X = (ms) => g.l + (ms - x0) / (x1 - x0) * (W - g.l - g.r);
-    const Y = (t) => g.t + (t - lo) / (hi - lo) * (H - g.t - g.b);   // petit temps = haut
+    const Y = (t) => g.t + (t - lo) / (hi - lo) * (H - g.t - g.b);
 
     let grille = "";
     for (let t = lo; t <= hi; t += pas) {
@@ -3529,18 +3226,8 @@
   }
   function render() { renderAll(); }
 
-  /* =========================================================================
-     Mascotte : petite creature ronde, heritiere du point vert du logo.
-     Ses tenues se débloquent avec les kilomètres nagés depuis le début de la
-     saison (1er septembre, metresSaison), recalculés depuis le journal, donc
-     ils suivent la synchro. Ce qui est débloqué le reste sur cet appareil, même
-     la saison suivante (dernierPalier) ; la tenue choisie aussi est propre à l'appareil.
-     ========================================================================= */
-
   const MKEY = "trak.mascotte.v1";
 
-  // palier = kilomètres nagés dans la saison (en semaines de série avant le 2026-11-16) ;
-  // « le » sert aux phrases du toast. De 10 km (un mois tranquille) à 1 000 km (saison d'un nageur de club très assidu).
   const M_COULEURS = [
     { id: "vert", nom: "Vert", adj: "verte", palier: 0, le: "le vert",
       corps: "#6fb559", ombre: "#58994a", clair: "#9ed08d" },
@@ -3561,9 +3248,7 @@
     { id: "couronne", nom: "Couronne", palier: 600, avec: "une couronne", le: "la couronne" },
     { id: "cape", nom: "Cape", palier: 1000, avec: "une cape", le: "la cape" }
   ];
-  // « 1 000 km » (espace des milliers à la française, « km » jamais seul en début de ligne).
   function kmPalier(n) { return n.toLocaleString("fr-FR") + " km"; }
-  // Tous les paliers, couleurs et accessoires melanges, du plus proche au plus lointain.
   const M_PALIERS = M_COULEURS.map((c) => Object.assign({ type: "couleur" }, c))
     .concat(M_ACCESSOIRES.map((a) => Object.assign({ type: "accessoire" }, a)))
     .filter((p) => p.palier > 0)
@@ -3572,8 +3257,8 @@
 
   const Mascotte = {
     couleur: "vert", accessoire: "aucun",
-    dernierPalier: null,           // plus haut palier atteint sur cet appareil, en km (ne redescend jamais, même à la saison suivante)
-    action: false, saute: false,   // poses par toggle(), consommes par majMascotte()
+    dernierPalier: null,
+    action: false, saute: false,
     cleEntete: "", retourFocus: null, toastTimer: null
   };
 
@@ -3582,19 +3267,15 @@
     return null;
   }
 
-  // Dessin en SVG inline, viewBox 100 x 100 : lisible de 30 a 140 px.
-  // o = { humeur, couleur, accessoire, taille, saute, fixe (sans animation), decoratif (cache aux lecteurs d'ecran) }
   function mascotteSVG(o) {
     o = o || {};
     const humeur = M_HUMEURS[o.humeur] ? o.humeur : "contente";
     const coul = trouverTenue(M_COULEURS, o.couleur) || M_COULEURS[0];
     const acc = trouverTenue(M_ACCESSOIRES, o.accessoire) || M_ACCESSOIRES[0];
     const taille = o.taille || 120;
-    // En tout petit (en-tete), zzz, etincelles et ombre au sol ne seraient que du bruit.
     const details = taille >= 60;
     const surLaTete = acc.id === "chapeau" || acc.id === "couronne";
 
-    // Derriere le corps : cape, bras et pieds (seuls les bouts depassent).
     let derriere = "";
     if (acc.id === "cape") {
       derriere += `<path d="M27 50 Q13 76 10 95 Q50 101 90 95 Q87 76 73 50 Z" fill="#c2502f"/>`
@@ -3605,15 +3286,12 @@
       + `<ellipse class="m-ombre" cx="37" cy="92" rx="10" ry="5.5"/>`
       + `<ellipse class="m-ombre" cx="63" cy="92" rx="10" ry="5.5"/>`;
 
-    // Corps : un disque d'ombre decale sous le disque principal donne le volume,
-    // puis le ventre plus clair et le petit reflet en haut a gauche.
     const corps = `<circle class="m-ombre" cx="50" cy="58" r="37.5"/>`
       + `<circle class="m-corps" cx="50" cy="56" r="36.5"/>`
       + `<ellipse class="m-clair" cx="50" cy="75" rx="19" ry="12" opacity=".55"/>`
       + `<ellipse cx="35" cy="35" rx="8.5" ry="5.5" fill="#fff" opacity=".45" transform="rotate(-35 35 35)"/>`
       + `<circle cx="46.5" cy="27.5" r="2.4" fill="#fff" opacity=".5"/>`;
 
-    // Une pousse sur le crane, sauf si un chapeau ou une couronne prend la place.
     const pousse = surLaTete ? ""
       : `<path class="m-tige" d="M50 21 Q49 15 52 10"/><path class="m-feuille" d="M52 11 Q57 3 66 5 Q62 13 52 11 Z"/>`;
 
@@ -3633,7 +3311,6 @@
     const visage = `<ellipse class="m-joue" cx="28" cy="64" rx="6" ry="3.6"/><ellipse class="m-joue" cx="72" cy="64" rx="6" ry="3.6"/>`
       + `<g class="m-yeux">${yeux}</g>${bouche}`;
 
-    // Devant le corps : l'accessoire.
     let devant = "";
     if (acc.id === "echarpe") {
       devant = `<path d="M15 68 Q50 86 85 68 L86.5 77 Q50 96 13.5 77 Z" fill="#d9573b"/>`
@@ -3661,7 +3338,6 @@
         + `<circle cx="50" cy="76.5" r="3.8" fill="#f2c230" stroke="#b8861a" stroke-width="1.3"/>`;
     }
 
-    // Autour : zzz si elle dort, etincelles si elle est doree (grandes tailles seulement).
     let autour = "";
     if (details && humeur === "endormie") {
       autour += `<g class="m-z"><path class="m-trait" stroke-width="2.2" d="M76 18 H83 L76 26 H83"/>`
@@ -3690,8 +3366,6 @@
     for (let i = 0; i < M_PALIERS.length; i++) if (M_PALIERS[i].palier > niveau) return M_PALIERS[i];
     return null;
   }
-  // metres / km : nagés depuis le 1er septembre ; niveau : plus haut palier débloqué
-  // (celui de la saison, ou plus haut s'il a été atteint une saison passée sur cet appareil).
   function etatMascotte() {
     const total = State.habits.length;
     const fait = State.habits.filter((h) => isDone(h.id, State.today)).length;
@@ -3704,8 +3378,6 @@
       nage: State.habits.some((h) => h.dist)
     };
   }
-  // Ce qui est reellement porte. Un choix verrouille (donnees pas encore
-  // synchronisees...) laisse place au defaut, sans que le choix soit oublie.
   function tenueEffective(niveau) {
     const c = trouverTenue(M_COULEURS, Mascotte.couleur);
     const a = trouverTenue(M_ACCESSOIRES, Mascotte.accessoire);
@@ -3721,13 +3393,9 @@
       if (d && typeof d === "object") {
         if (trouverTenue(M_COULEURS, d.couleur)) Mascotte.couleur = d.couleur;
         if (trouverTenue(M_ACCESSOIRES, d.accessoire)) Mascotte.accessoire = d.accessoire;
-        // Paliers en km depuis le 2026-11-16 (avant : en jours, puis en semaines de série) :
-        // sans unite "km", le palier est recalculé en silence.
         if (d.unite === "km" && typeof d.dernierPalier === "number" && isFinite(d.dernierPalier)) Mascotte.dernierPalier = Math.max(0, d.dernierPalier);
       }
-    } catch (e) { /* stockage illisible : on repart du defaut */ }
-    // Premier passage avec les paliers en km : ce qui est déjà acquis est noté
-    // sans toast, sinon on fêterait d'un coup des semaines de kilomètres.
+    } catch (e) {}
     if (Mascotte.dernierPalier === null) {
       Mascotte.dernierPalier = palierAtteint(metresSaison() / 1000);
       sauverMascotte();
@@ -3739,13 +3407,9 @@
       localStorage.setItem(MKEY, JSON.stringify({
         couleur: Mascotte.couleur, accessoire: Mascotte.accessoire, dernierPalier: Mascotte.dernierPalier, unite: "km"
       }));
-    } catch (e) { /* ignore */ }
+    } catch (e) {}
   }
 
-  // Appelee a chaque renderToday. Le toast ne part que si le palier vient d'une
-  // coche ou de mètres notés ici : ce qui arrive par la synchro ou au chargement est
-  // noté en silence (le toast a déjà eu lieu sur l'appareil où l'on a noté).
-  // Une nouvelle saison repart de 0 km, mais dernierPalier reste : rien n'est reverrouillé.
   function majMascotte(etat) {
     const atteint = palierAtteint(etat.km);
     if (atteint > Mascotte.dernierPalier) {
@@ -3759,8 +3423,6 @@
     Mascotte.saute = false;
   }
 
-  // En-tete : hors des sections, donc jamais recree par les rendus. On ne remplace
-  // le SVG que si l'humeur ou la tenue change, pour ne pas relancer ses animations.
   function majMascotteEntete(etat) {
     const el = document.getElementById("mascotte-entete");
     const t = tenueEffective(etat.niveau);
@@ -3774,12 +3436,10 @@
   }
   function rejouerSaut(svg) {
     svg.classList.remove("saute");
-    void svg.getBoundingClientRect(); // oblige le navigateur a oublier l'ancien saut
+    void svg.getBoundingClientRect();
     svg.classList.add("saute");
   }
 
-  // Carte compacte, en bas de l'écran du jour : l'humeur se lit sur le dessin,
-  // le texte dit où en sont les kilomètres et le prochain cadeau.
   function renderMascotteCarte(etat) {
     const el = document.getElementById("mascotte-carte");
     if (!el) return;
@@ -3801,7 +3461,6 @@
     el.querySelector('[data-action="mascotte-perso"]').addEventListener("click", ouvrirMascotte);
   }
 
-  // --- Modale « Personnaliser » -------------------------------------------
   function isMascotteOuverte() { return !document.getElementById("mascotte-modal").hidden; }
 
   function ouvrirMascotte() {
@@ -3815,8 +3474,6 @@
   }
   function fermerMascotte() {
     document.getElementById("mascotte-modal").hidden = true;
-    // Le bouton d'origine a pu etre redessine (ou le toast avoir disparu) :
-    // on retombe alors sur le bouton de la carte, s'il est visible.
     let cible = Mascotte.retourFocus;
     if (!cible || !document.body.contains(cible) || !cible.offsetParent) {
       cible = document.querySelector('[data-action="mascotte-perso"]');
@@ -3882,8 +3539,6 @@
     el.querySelector('[data-act="fermer"]').addEventListener("click", fermerMascotte);
   }
 
-  // Apres un choix : on ne redessine que l'apercu, les vignettes d'accessoires
-  // (si la couleur a change) et la mascotte hors modale, le focus reste en place.
   function majApresChoix(couleurChangee) {
     const etat = etatMascotte();
     const t = tenueEffective(etat.niveau);
@@ -3898,7 +3553,6 @@
     majMascotteEntete(etat);
   }
 
-  // --- Toast de deblocage --------------------------------------------------
   function listeFr(mots) {
     if (mots.length < 2) return mots.join("");
     return mots.slice(0, -1).join(", ") + " et " + mots[mots.length - 1];
@@ -3907,7 +3561,6 @@
   function afficherToast(nouveaux, niveau) {
     const zone = document.getElementById("mascotte-toast");
     const t = tenueEffective(niveau);
-    // Apercu : la tenue actuelle avec les nouveautes enfilees.
     const essai = { couleur: t.couleur.id, accessoire: t.accessoire.id };
     nouveaux.forEach((p) => { essai[p.type] = p.id; });
     const titre = (nouveaux.length > 1 ? "Débloqués : " : "Débloqué : ") + listeFr(nouveaux.map((p) => p.le));
@@ -3931,7 +3584,6 @@
       ouvrirMascotte();
     });
     toast.querySelector('[data-act="fermer"]').addEventListener("click", masquerToast);
-    // Pas de disparition pendant qu'on le survole ou qu'on y est au clavier.
     const pause = () => clearTimeout(Mascotte.toastTimer);
     const reprise = () => { clearTimeout(Mascotte.toastTimer); Mascotte.toastTimer = setTimeout(masquerToast, 4000); };
     toast.addEventListener("mouseenter", pause);
@@ -3944,12 +3596,10 @@
     Mascotte.toastTimer = setTimeout(masquerToast, 8000);
   }
 
-  // Lien secret « trak.html#toutes-les-tenues » : débloque toutes les tenues sur cet appareil,
-  // pour toujours (le palier atteint ne redescend jamais). Rien ne part sur le serveur.
   const LIEN_TENUES = "#toutes-les-tenues";
   function offrirToutesLesTenues() {
     if (location.hash !== LIEN_TENUES) return false;
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* adresse laissée telle quelle */ }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     const max = M_PALIERS[M_PALIERS.length - 1].palier;
     const nouveau = (Mascotte.dernierPalier || 0) < max;
     Mascotte.dernierPalier = Math.max(Mascotte.dernierPalier || 0, max);
@@ -3988,15 +3638,12 @@
       if (!isMascotteOuverte()) return;
       if (ev.key === "Escape") { ev.preventDefault(); fermerMascotte(); return; }
       if (ev.key !== "Tab") return;
-      // Le focus tourne dans la modale au lieu de filer vers la page derriere.
-      // Un groupe de boutons radio ne compte qu'une fois : son bouton coche.
       const f = Array.from(modal.querySelectorAll('button:not([disabled]), input[type="radio"]:checked:not([disabled])'));
       if (!f.length) return;
       const dedans = modal.contains(document.activeElement);
       if (ev.shiftKey && (!dedans || document.activeElement === f[0])) { ev.preventDefault(); f[f.length - 1].focus(); }
       else if (!ev.shiftKey && (!dedans || document.activeElement === f[f.length - 1])) { ev.preventDefault(); f[0].focus(); }
     });
-    // Le saut fini, on retire la classe pour pouvoir le rejouer a la prochaine coche.
     document.addEventListener("animationend", (ev) => {
       if (ev.animationName !== "m-saut") return;
       const svg = ev.target.closest ? ev.target.closest("svg") : null;
@@ -4004,20 +3651,10 @@
     });
   }
 
-  /* =========================================================================
-     Compte et synchronisation multi-appareils
-     ========================================================================= */
-
-  // Le compte vit dans sa propre cle : « Vider toutes les données » efface les
-  // habitudes, pas la session.
   const AKEY = "trak.account.v1";
 
   const Account = { base: "", token: "", email: "", lastEmail: "", lastSync: 0 };
 
-  // Adresse du serveur. Laissée vide, l'application prend le dossier api/ placé
-  // à côté de cette page, le cas normal une fois le site en ligne. À remplir
-  // seulement pour ouvrir ce fichier en local (file://) tout en synchronisant,
-  // par exemple : "https://exemple.fr/trak/api/".
   const SERVER_URL = "";
 
   function defaultApiBase() {
@@ -4038,13 +3675,11 @@
         Account.lastEmail = d.lastEmail || "";
         Account.lastSync = d.lastSync || 0;
       }
-    } catch (e) { /* ignore */ }
-    // L'adresse ne se règle plus dans l'interface : celle de la page (ou SERVER_URL)
-    // prime, une adresse gardée d'avant ne sert plus qu'en file:// sans SERVER_URL.
+    } catch (e) {}
     Account.base = defaultApiBase() || Account.base;
   }
   function saveAccount() {
-    try { localStorage.setItem(AKEY, JSON.stringify(Account)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(AKEY, JSON.stringify(Account)); } catch (e) {}
   }
   function forgetSession() {
     Account.token = "";
@@ -4063,16 +3698,13 @@
           { "Content-Type": "application/json" },
           Account.token ? { Authorization: "Bearer " + Account.token } : {}
         ),
-        // Le jeton part aussi dans le corps : beaucoup d'hebergements Apache ne
-        // transmettent pas l'en-tete Authorization a PHP, et la synchro echouerait
-        // silencieusement apres une connexion pourtant reussie.
         body: JSON.stringify(Account.token ? Object.assign({ token: Account.token }, payload) : payload)
       });
     } catch (e) {
       throw new Error("Serveur injoignable. Vérifiez votre connexion internet.");
     }
     let data = null;
-    try { data = await res.json(); } catch (e) { /* réponse illisible */ }
+    try { data = await res.json(); } catch (e) {}
     if (!res.ok || !data || data.ok !== true) {
       const err = new Error((data && data.error) || ("Erreur du serveur (" + res.status + ")."));
       err.code = (data && data.code) || String(res.status);
@@ -4081,7 +3713,6 @@
     return data;
   }
 
-  // --- Conversion état local <-> format d'échange -------------------------
   function payloadHabit(id) {
     const h = findHabit(id);
     if (h) return { id: h.id, name: h.name, goal: h.goal, dist: h.dist ? 1 : 0, pos: h.pos || 0, del: 0, u: h.u || 0 };
@@ -4095,7 +3726,6 @@
     const e = State.log[k];
     const base = { h: k.slice(0, i), d: k.slice(i + 1) };
     if (!e) return { h: base.h, d: base.d, done: 0, note: "", m: 0, s: [], del: 1, u: nowMs() };
-    // s part toujours (même vide) : le serveur sait ainsi que ce client connaît les séances.
     return { h: base.h, d: base.d, done: e.done ? 1 : 0, note: e.note || "", m: e.m || 0,
       s: Array.isArray(e.s) && e.s.length > 1 ? e.s : [], del: e.del ? 1 : 0, u: e.u || 0 };
   }
@@ -4103,7 +3733,6 @@
     const x = State.times[id];
     if (!x) return null;
     if (x.del) return { id: id, ev: "", pool: 25, t: 0, d: "", comp: 0, lieu: "", sp: [], cid: "", del: 1, u: x.u || 0 };
-    // comp : 0 entraînement, 1 compétition, 2 relais ; cid part toujours (même vide).
     return { id: id, ev: x.ev, pool: x.pool, t: x.t, d: x.d, comp: contexteDe(x.comp), lieu: x.lieu || "", sp: x.sp || [],
       cid: x.cid || "", del: 0, u: x.u || 0 };
   }
@@ -4114,8 +3743,6 @@
     return { id: id, k: x.k, data: JSON.stringify(x.data || {}), del: 0, u: x.u || 0 };
   }
 
-  // Applique ce que renvoie le serveur. Le serveur a déjà tranché les conflits ;
-  // on ne garde le local que s'il est plus récent (modifié pendant l'aller-retour).
   function applyRemote(data) {
     const appliedH = {}, appliedE = {};
     let touched = false;
@@ -4144,8 +3771,6 @@
       if (re.del) { delete State.log[k]; return; }
       const e = { done: !!re.done, note: re.note || "", m: re.m || 0, u: re.u };
       let s = nettoyerSeances(re.s);
-      // Une ancienne API ne renvoie pas « s » : on garde les séances d'ici tant que le
-      // total qu'elle renvoie est bien le leur (sinon le total a changé ailleurs, il prime).
       if (!Array.isArray(re.s) && local && !local.del && Array.isArray(local.s) && local.s.length > 1
         && totalSeances(local.s) === e.m) {
         s = local.s.slice();
@@ -4156,7 +3781,6 @@
     });
 
     const appliedT = {};
-    // API 3 : elle garde le relais (comp 2) et la compétition du temps (cid).
     const apiChronos = (data.api || 0) >= 3;
     (data.times || []).forEach((rt) => {
       const local = State.times[rt.id];
@@ -4166,8 +3790,6 @@
       const x = { ev: rt.ev, pool: rt.pool === 50 ? 50 : 25, t: rt.t, d: rt.d, comp: contexteDe(rt.comp), lieu: rt.lieu || "",
         sp: Array.isArray(rt.sp) ? rt.sp : [], u: rt.u };
       if (typeof rt.cid === "string" && rt.cid) x.cid = rt.cid.slice(0, 64);
-      // Une API d'avant renvoie le relais en compétition et perd cid : tant que c'est la même
-      // version du temps, on garde ceux d'ici, marqués tx pour repartir vers une API à jour.
       if (!apiChronos && local && !local.del && (local.u || 0) === rt.u && (local.comp === 2 || local.cid)) {
         if (local.comp === 2) x.comp = 2;
         if (local.cid) x.cid = local.cid;
@@ -4193,9 +3815,8 @@
     return { habits: appliedH, entries: appliedE, times: appliedT, items: appliedI };
   }
 
-  // --- Moteur de synchronisation ------------------------------------------
   const Sync = {
-    state: "idle",     // idle | busy | ok | err
+    state: "idle",
     message: "",
     at: 0,
     timer: null,
@@ -4203,8 +3824,6 @@
     again: false
   };
 
-  // Un redessin complet réinitialise les champs de saisie : on attend que
-  // l'utilisateur ait fini de taper avant d'afficher ce qui vient du serveur.
   function renderAfterSync() {
     const a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) {
@@ -4256,7 +3875,6 @@
 
       const applied = applyRemote(data);
 
-      // On ne retire de la file d'envoi que ce qui n'a pas rebougé entre-temps.
       sentH.forEach((id) => {
         if (applied.habits[id] || habitStamp(id) === stampH[id]) delete State.dirtyH[id];
       });
@@ -4264,8 +3882,6 @@
         const cur = State.log[k] ? State.log[k].u || 0 : 0;
         if (applied.entries[k] || cur === stampE[k]) delete State.dirtyE[k];
       });
-      // Séances (s) : une API d'avant (sans « api » >= 2 dans la réponse) n'a gardé que le
-      // total m. Ces jours-là sont marqués sx et repartent dès que l'API sait les garder.
       if (data.api >= 2) {
         Object.keys(State.log).forEach((k) => {
           if (State.log[k].sx) { delete State.log[k].sx; State.dirtyE[k] = 1; }
@@ -4276,19 +3892,13 @@
           if (e && !e.del && Array.isArray(e.s) && e.s.length > 1) e.sx = 1;
         });
       }
-      // Un serveur d'avant les chronos ne renvoie pas « times » : il ne les a pas
-      // gardes, on les laisse donc en file pour le jour ou l'API sera a jour.
       if (Array.isArray(data.times)) {
         sentT.forEach((id) => {
           const cur = State.times[id] ? State.times[id].u || 0 : 0;
           if (applied.times[id] || cur === stampT[id]) delete State.dirtyT[id];
         });
-        // Premiere synchro de cet appareil : ses chronos partent au compte (le
-        // serveur arbitre ceux qu'il connait deja).
         if (data.first) Object.keys(State.times).forEach((id) => { if (!State.times[id].del) State.dirtyT[id] = 1; });
         Object.keys(State.times).forEach((id) => { if (State.times[id].del && !State.dirtyT[id]) delete State.times[id]; });
-        // Relais et compétition d'un temps (comp 2, cid) : une API d'avant (sans « api » >= 3)
-        // ne les a pas gardés. Ces temps sont marqués tx et repartent dès que l'API sait les garder.
         if (data.api >= 3) {
           Object.keys(State.times).forEach((id) => {
             if (State.times[id].tx) { delete State.times[id].tx; State.dirtyT[id] = 1; }
@@ -4300,7 +3910,6 @@
           });
         }
       }
-      // Meme prudence pour les objectifs et competitions face a une API qui ne connait pas « items ».
       if (Array.isArray(data.items)) {
         sentI.forEach((id) => {
           const cur = State.items[id] ? State.items[id].u || 0 : 0;
@@ -4310,29 +3919,18 @@
         Object.keys(State.items).forEach((id) => { if (State.items[id].del && !State.dirtyI[id]) delete State.items[id]; });
       }
 
-      // Compte tout neuf et vide côté serveur : on y envoie les habitudes de
-      // cet appareil, sinon elles ne quitteraient jamais le navigateur.
       if (data.first && (data.habits || []).length === 0 && State.habits.length) {
         const t = nowMs();
         State.habits.forEach((h) => { if (!h.u) h.u = t; State.dirtyH[h.id] = 1; });
       }
 
-      // Compte qui a déjà ses habitudes : celles par défaut de cet appareil,
-      // jamais touchées (u = 0, aucune coche), sont retirées. Avant, elles
-      // portaient les mêmes identifiants que celles du compte et se fondaient
-      // dedans ; depuis le changement de la liste par défaut, elles
-      // s'ajouteraient en double à celles d'un compte plus ancien.
       if (data.first && (data.habits || []).length) {
         const cochees = new Set(Object.keys(State.log).map((k) => k.split("|")[0]));
         State.habits = State.habits.filter((h) => h.u || State.dirtyH[h.id] || cochees.has(h.id));
-        // Celles qu'on garde parce qu'elles ont des coches partent au serveur,
-        // sinon ces coches arriveraient sur les autres appareils sans habitude.
         const t = nowMs();
         State.habits.forEach((h) => { if (!h.u) { h.u = t; State.dirtyH[h.id] = 1; } });
       }
 
-      // Les suppressions parties au serveur n'ont plus besoin d'occuper le
-      // stockage local : le serveur porte désormais la trace.
       Object.keys(State.log).forEach((k) => {
         if (State.log[k].del && !State.dirtyE[k]) delete State.log[k];
       });
@@ -4345,7 +3943,6 @@
       Sync.at = Date.now();
       Sync.setState("ok");
 
-      // dirtyT reste plein face a une ancienne API : on ne relance pas en boucle pour lui.
       if (Object.keys(State.dirtyH).length || Object.keys(State.dirtyE).length
         || (Array.isArray(data.times) && Object.keys(State.dirtyT).length)
         || (Array.isArray(data.items) && Object.keys(State.dirtyI).length)) Sync.schedule(500);
@@ -4363,8 +3960,6 @@
     }
   };
 
-  // --- Interface du compte -------------------------------------------------
-  // mode : login | register | account | password | delete (suppression du compte).
   const AccountUI = { mode: "login", msg: "", msgType: "", busy: false, devices: null, appareilsOuverts: false };
 
   function isModalOpen() { return !document.getElementById("account-modal").hidden; }
@@ -4411,7 +4006,6 @@
     const dot = document.getElementById("sync-dot");
     const label = document.getElementById("account-label");
     majCompteReglages();
-    // la présentation ne sert qu'aux visiteurs sans compte
     const presentation = document.getElementById("presentation");
     if (presentation) presentation.hidden = !!Account.token;
     if (!Account.token) {
@@ -4464,7 +4058,6 @@
   }
 
   function devicesHtml() {
-    // Repliée par défaut : la fenêtre du compte reste courte. L'état ouvert survit aux redessins.
     if (AccountUI.devices === null) return `<details class="appareils"><summary>Appareils connectés</summary><p class="switch-mode" style="margin-top:0">Chargement…</p></details>`;
     if (!AccountUI.devices.length) return "";
     return `
@@ -4599,8 +4192,6 @@
     try {
       const data = await api("auth.php", { action: isRegister ? "register" : "login", email: email, password: pass });
 
-      // Changement de compte sur cet appareil : on repart des données du compte
-      // rejoint plutôt que de mélanger les deux historiques.
       if (Account.lastEmail && Account.lastEmail !== data.user.email) resetLocalData();
 
       Account.token = data.token;
@@ -4652,7 +4243,7 @@
     const pending = pendingCount();
     if (pending && !window.confirm(pending + " modification(s) ne sont pas encore synchronisées. Se déconnecter quand même ?")) return;
     setBusy(true, "");
-    try { await api("auth.php", { action: "logout" }); } catch (e) { /* on se déconnecte localement de toute façon */ }
+    try { await api("auth.php", { action: "logout" }); } catch (e) {}
     forgetSession();
     AccountUI.mode = "login";
     AccountUI.devices = null;
@@ -4661,8 +4252,6 @@
     renderAccountButton();
   }
 
-  // Suppression du compte : mot de passe actuel et case cochée exigés. Le serveur efface
-  // l'utilisateur, ses sessions et son fichier ; ici on se déconnecte en gardant les données.
   async function doDeleteAccount() {
     const pass = document.getElementById("ac-current").value || "";
     const coche = document.getElementById("ac-confirme").checked;
@@ -4677,8 +4266,6 @@
       return;
     }
     forgetSession();
-    // Plus de compte « précédent » : un compte créé plus tard ici reprendra ces données
-    // au lieu de les effacer comme lors d'un changement de compte.
     Account.lastEmail = "";
     saveAccount();
     toutAEnvoyer();
@@ -4712,7 +4299,6 @@
     if (isModalOpen()) renderAccountModal();
   }
 
-  // --- Déclencheurs de synchronisation -------------------------------------
   function wireAccount() {
     document.getElementById("account-btn").addEventListener("click", () => openAccount());
     document.getElementById("account-modal").addEventListener("click", (ev) => {
@@ -4724,8 +4310,6 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && Account.token) {
-        // Le jour a pu changer pendant que l'onglet dormait. L'écran du jour qui montrait
-        // aujourd'hui suit ; un jour passé ouvert exprès reste affiché.
         const avant = State.today;
         State.today = ymd(new Date());
         if (State.jour === avant) State.jour = State.today;
@@ -4737,23 +4321,9 @@
     setInterval(() => { if (!document.hidden) Sync.schedule(0); }, 60000);
   }
 
-  /* =========================================================================
-     Guide interactif : on essaie chaque bouton soi-même, sur un carnet d'essai.
-     Chaque étape éclaire une zone. Une étape « à vous » attend le geste demandé
-     (seule la zone éclairée répond) puis passe seule à la suite ; une étape
-     d'explication avance avec « Suivant ». Le nom de l'écran est toujours affiché.
-     Lancé à la première ouverture, puis depuis Réglages > Guide.
-     ========================================================================= */
-  // v3 (16 novembre 2026) : guide interactif ; il se relance une fois chez tout le monde.
   const VKEY = "trak.visite.v3";
   const auj = () => State.today;
   const entreeSeance = () => State.log["n-seance|" + auj()] || {};
-  // Champs d'une étape :
-  //   ecran   nom affiché (« Aujourd'hui », « Bilan · Saison »…) ; tab : écran ouvert à l'arrivée
-  //   cible   sélecteur (ou liste essayée dans l'ordre) de la zone éclairée
-  //   faire   consigne du geste ; fait() dit quand il est accompli (étape « à vous »)
-  //   haut    sur téléphone, bulle en haut (zone expliquée en bas de l'écran)
-  //   vue     vue de Chronos à ouvrir ; jour : "hier" pour montrer la veille
   const VISITE = [
     { ecran: "Bienvenue", tab: "today", titre: "Essayez Trak, pas à pas",
       texte: "Ce guide vous fait toucher chaque bouton pour de vrai, sur un carnet d'essai : vos vraies données ne bougent pas, et l'essai disparaît à la fin. À chaque étape, une zone est éclairée. Quand une consigne commence par « À vous », faites-la : le guide passe tout seul à la suite." },
@@ -4841,7 +4411,6 @@
   const Visite = { i: -1, base: null, fini: false, minuterie: 0 };
   const etapeAction = (e) => typeof e.fait === "function";
 
-  // cible : un sélecteur, ou une liste essayée dans l'ordre (le bouton n'existe pas toujours).
   function cibleEtape(e) {
     for (const s of [].concat(e.cible || [])) {
       const el = document.querySelector(s);
@@ -4852,12 +4421,10 @@
 
   function visiteActive() { return Visite.i >= 0; }
 
-  // --- Carnet d'essai -----------------------------------------------------
   function donneesEssai() {
     const t = nowMs(), j = (n) => ymd(addDays(new Date(auj() + "T12:00:00"), -n));
     const habits = defaultHabits().map((h) => Object.assign(h, { u: t }));
     const log = {};
-    // Trois semaines d'exemple : natation 4 à 5 fois par semaine, prépa et étirements de temps en temps.
     const mNage = [3200, 0, 2800, 3500, 0, 3000, 0, 2600, 3400, 0, 3100, 2900, 0, 0, 3300, 2700, 0, 3600, 3000, 0];
     for (let n = 1; n <= 20; n++) {
       if (mNage[n - 1]) log["n-seance|" + j(n)] = { done: true, note: n === 3 ? "Séries de 100 m, bonnes sensations" : "", m: mNage[n - 1], u: t };
@@ -4892,7 +4459,6 @@
     Object.assign(State.chrono, { sel: "", ev: "100-nl", pool: 25, comp: 1, msg: "", msgType: "", brouillon: null, objMsg: "", compMsg: "",
       compOuvert: false, vuePool: 25, histoTout: false, vue: "records", formOuvert: false, edit: null, compEdit: null, annuler: null,
       saisie: null, saisieMsg: "", saisieB: null });
-    // La mascotte de l'essai part des kilomètres de l'essai (pas de toast en rafale).
     Mascotte.dernierPalier = palierAtteint(metresSaison() / 1000);
     renderAll();
   }
@@ -4921,14 +4487,13 @@
     clearTimeout(Visite.minuterie);
     Visite.i = -1;
     document.getElementById("visite").hidden = true;
-    try { localStorage.setItem(VKEY, "1"); } catch (e) { /* stockage indisponible */ }
+    try { localStorage.setItem(VKEY, "1"); } catch (e) {}
     sortirEssai();
     State.tab = "today"; renderTabs();
     window.scrollTo(0, 0);
     document.getElementById("reglages-btn").focus();
   }
 
-  // Met l'application dans l'état que l'étape suppose (écran, vue de Chronos, jour).
   function preparerEtape(e) {
     if (e.tab === "reglages") { if (State.tab !== "reglages") ouvrirReglages(); }
     else {
@@ -4950,20 +4515,17 @@
     const e = VISITE[i];
     preparerEtape(e);
     Visite.base = e.debut ? e.debut() : null;
-    // Geste déjà fait (retour en arrière) : l'étape se lit comme une explication.
     Visite.fini = etapeAction(e) && e.fait(Visite.base);
     dessinerBulle();
     const bulle = document.getElementById("visite-bulle");
     const cible = cibleEtape(e);
     if (cible && !cible.closest(".tabs")) {
       cible.scrollIntoView({ block: window.innerWidth <= 560 ? "start" : "center", behavior: "instant" });
-      // Ordinateur : une zone haute ne laisse la place à la bulle ni dessus ni dessous ;
-      // remontée en haut de l'écran, la bulle tient dessous sans la cacher.
       const r = cible.getBoundingClientRect(), bh = bulle.offsetHeight, vh = window.innerHeight;
       if (window.innerWidth > 560 && r.bottom + 22 + bh > vh - 8 && r.top - 22 - bh < 8 && r.height + bh + 60 <= vh) {
         window.scrollBy({ top: r.top - 24, behavior: "instant" });
       }
-    } else if (!cible || window.innerWidth > 560) window.scrollTo(0, 0);   // onglets : en haut de page sur ordinateur
+    } else if (!cible || window.innerWidth > 560) window.scrollTo(0, 0);
     placerVisite();
     const btn = bulle.querySelector('[data-v="suiv"]');
     if (btn) btn.focus({ preventScroll: true });
@@ -4993,7 +4555,6 @@
       </div>`;
   }
 
-  // Après chaque geste : le geste demandé est-il fait ? Si oui, on le dit et on passe à la suite.
   function verifierEtape() {
     if (!visiteActive()) return;
     const e = VISITE[Visite.i];
@@ -5006,7 +4567,6 @@
     Visite.minuterie = setTimeout(() => { if (Visite.i === i) allerEtape(i + 1); }, 900);
   }
 
-  // Place le trou sur la cible et la bulle dessous, sinon dessus, sinon en bas.
   function placerVisite() {
     if (!visiteActive()) return;
     const e = VISITE[Visite.i];
@@ -5026,8 +4586,6 @@
     const m = 8;
     let top = Math.max(r.top - m, 4);
     let bas = Math.min(r.bottom + m, vh - 4);
-    // Téléphone : la bulle est posée en bas (ou en haut, CSS). La zone n'est mise en
-    // évidence que du côté libre de la bulle, jamais dessous.
     if (vw <= 560) {
       const bb = bulle.getBoundingClientRect();
       if (e.haut) top = Math.max(top, bb.bottom + 10);
@@ -5048,7 +4606,6 @@
     let x = auMilieu, y;
     if (bas + ecart + bh <= vh - 8) y = bas + ecart;
     else if (top - ecart - bh >= 8) y = top - ecart - bh;
-    // Zone trop haute pour loger la bulle dessus ou dessous : on la met a cote.
     else if (r.right + m + ecart + bw <= vw - 16) { x = r.right + m + ecart; y = enFace; }
     else if (r.left - m - ecart - bw >= 16) { x = r.left - m - ecart - bw; y = enFace; }
     else y = Math.max(8, vh - bh - 16);
@@ -5056,8 +4613,6 @@
     bulle.style.top = y + "px";
   }
 
-  // Ce qui a le droit de répondre pendant le guide : la bulle, et la zone éclairée
-  // d'une étape « à vous » tant que le geste n'est pas fait.
   function autorise(el) {
     const bulle = document.getElementById("visite-bulle");
     if (bulle.contains(el)) return true;
@@ -5068,7 +4623,6 @@
   }
 
   function wireVisite() {
-    // Bande du haut (iPhone) : plus haute dès que la page a défilé.
     const majDefile = () => document.documentElement.classList.toggle("defile", window.scrollY > 2);
     window.addEventListener("scroll", majDefile, { passive: true });
     majDefile();
@@ -5082,12 +4636,10 @@
       else if (Visite.i === VISITE.length - 1) finirVisite();
       else allerEtape(Visite.i + 1);
     });
-    // Le reste de la page ne répond pas pendant le guide (on peut toujours faire défiler).
     ["pointerdown", "mousedown", "click"].forEach((type) => document.addEventListener(type, (ev) => {
       if (!visiteActive() || autorise(ev.target)) return;
       ev.preventDefault(); ev.stopPropagation();
     }, true));
-    // Après le geste (et le redessin qu'il provoque), on regarde si l'étape est accomplie.
     let verif = 0;
     const plusTard = () => { if (!visiteActive()) return; clearTimeout(verif); verif = setTimeout(verifierEtape, 60); };
     ["click", "change", "input", "keyup"].forEach((type) => document.addEventListener(type, plusTard));
@@ -5101,7 +4653,6 @@
         if (ev.key === "ArrowLeft" && Visite.i > 0) { ev.preventDefault(); allerEtape(Visite.i - 1); return; }
       }
       if (ev.key !== "Tab") return;
-      // Le focus passe de la bulle à la zone à toucher, et nulle part ailleurs.
       const cible = etapeAction(e) && !Visite.fini ? cibleEtape(e) : null;
       const f = Array.from(bulle.querySelectorAll("button")).concat(cible
         ? (cible.matches("button, input, select, textarea, [tabindex]") ? [cible] : Array.from(cible.querySelectorAll("button, input, select, textarea")))
@@ -5117,8 +4668,6 @@
     window.addEventListener("scroll", replacer, { passive: true });
   }
 
-  // La courbe se dessine a la largeur de son conteneur : une section cachee
-  // mesure 0, d'ou un nouveau trace a l'ouverture de l'onglet et au redimensionnement.
   function retracerCourbe() {
     if (State.tab !== "chronos" || State.chrono.vue !== "records") return;
     const r = records().find((x) => x.cle === State.chrono.sel);
@@ -5132,10 +4681,8 @@
 
   document.querySelectorAll(".tabs .btn").forEach((b) => {
     b.addEventListener("click", () => {
-      // L'onglet « Aujourd'hui » ramène toujours à aujourd'hui (un jour passé s'ouvre par les flèches ou par Semaine).
       if (b.dataset.tab === "today") allerJour(State.today);
       State.tab = b.dataset.tab === "bilan" ? State.bilan : b.dataset.tab; renderTabs(); retracerCourbe(); caleAnnee();
-      // Barre d'onglets en bas (telephone) : on repart du haut du nouvel ecran.
       window.scrollTo(0, 0);
     });
   });
@@ -5146,7 +4693,6 @@
 
   load();
   chargerMascotte();
-  // Avant le guide : pendant son carnet d'essai, rien ne s'enregistre.
   const tenuesOffertes = offrirToutesLesTenues();
   loadAccount();
   renderAll();
@@ -5156,13 +4702,10 @@
   wireReglages();
   renderAccountButton();
   if (Account.token) Sync.run();
-  // Premiere ouverture sur cet appareil : la visite se lance d'elle-meme.
   let visiteVue = true;
-  try { visiteVue = localStorage.getItem(VKEY) === "1"; } catch (e) { /* stockage indisponible */ }
+  try { visiteVue = localStorage.getItem(VKEY) === "1"; } catch (e) {}
   if (!visiteVue) lancerVisite();
   else if (tenuesOffertes) toastToutesLesTenues();
-  // Lien secret ouvert alors que la page l'était déjà (seule l'ancre change) :
-  // on débloque, puis on redessine la mascotte.
   window.addEventListener("hashchange", () => {
     if (Essai.actif || !offrirToutesLesTenues()) return;
     const etat = etatMascotte();
@@ -5170,10 +4713,8 @@
     if (!visiteActive()) toastToutesLesTenues();
   });
 
-  // Hors ligne : sw.js garde une copie de la page, des polices et des icones.
-  // Seulement en https (ou en local) : ailleurs le navigateur le refuse de toute facon.
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* sans service worker, Trak marche comme avant */ });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 })();
 </script>

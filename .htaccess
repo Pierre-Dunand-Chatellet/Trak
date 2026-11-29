@@ -1,12 +1,3 @@
-# Sécurité : en-têtes propres à ce projet, en complément du .htaccess racine du site.
-# Cette CSP REMPLACE celle de la racine pour ce dossier : elle en reprend donc les
-# directives (frame-ancestors, base-uri, object-src, form-action) et n'autorise que les
-# origines dont ce projet a besoin. Un script injecté ne peut ni se charger depuis un
-# autre site, ni envoyer des données ailleurs.
-# Trak est une application en un seul fichier (mise en cache par sw.js) : son script
-# inline reste autorisé, mais connect-src, img-src et default-src restent sur 'self',
-# donc un script injecté ne pourrait pas envoyer le jeton de session vers un autre site.
-# Ajouter une ressource externe (police, image, API) = ajouter son origine ci-dessous.
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
   Header always set Cross-Origin-Opener-Policy "same-origin"

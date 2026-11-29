@@ -1,17 +1,6 @@
 <?php
-// Trak - stockage sur fichiers. Aucune base de donnees requise.
-//
-// Chaque fichier de donnees commence par une balise PHP qui sort immediatement :
-// meme si le serveur venait a le servir directement, il n'en sortirait rien.
-// (Ne jamais ecrire la balise fermante en toutes lettres dans un commentaire :
-// elle ferait sortir PHP du mode code des cette ligne.)
-// Les ecritures passent par un fichier temporaire puis un rename (atomique),
-// et l'ensemble des acces
-// est serialise par un verrou unique : deux appareils qui synchronisent en meme
-// temps ne peuvent pas s'ecraser mutuellement.
 declare(strict_types=1);
 
-// Assemblee morceau par morceau pour qu'aucune balise litterale n'apparaisse ici.
 const STORE_GUARD = '<' . '?php exit;' . ' ?' . ">\n";
 
 function dataDir(): string {
@@ -35,9 +24,6 @@ function dataDir(): string {
     return $dir;
 }
 
-// --- Verrou global -----------------------------------------------------------
-// Un seul verrou pour tout le stockage : les volumes sont minuscules et cela
-// evite tout risque d'interblocage entre plusieurs fichiers.
 function lockAcquire(): void {
     static $handle = null;
     static $depth  = 0;
@@ -65,7 +51,6 @@ function lockRelease(): void {
     }
 }
 
-/** Execute $fn en tenant le verrou, meme si $fn leve une exception. */
 function withLock(callable $fn) {
     lockAcquire();
     try {
@@ -75,7 +60,6 @@ function withLock(callable $fn) {
     }
 }
 
-// --- Lecture / ecriture ------------------------------------------------------
 function storeRead(string $name): array {
     $file = dataDir() . '/' . $name . '.php';
     if (!is_file($file)) return [];
@@ -95,14 +79,12 @@ function storeWrite(string $name, array $data): void {
     if (@file_put_contents($tmp, $body) === false) {
         fail('Écriture impossible dans api/data.', 500, 'storage');
     }
-    // rename est atomique : jamais de fichier a moitie ecrit, meme en cas de coupure.
     if (!@rename($tmp, $file)) {
         @unlink($tmp);
         fail('Écriture impossible dans api/data.', 500, 'storage');
     }
 }
 
-// --- Comptes -----------------------------------------------------------------
 function userByEmail(string $email): ?array {
     $users = storeRead('users');
     if (!isset($users[$email]) || !is_array($users[$email])) return null;
@@ -112,7 +94,7 @@ function userByEmail(string $email): ?array {
 function userCreate(string $email, string $hash): array {
     return withLock(function () use ($email, $hash) {
         $users = storeRead('users');
-        if (isset($users[$email])) return [];   // cree entre-temps par une autre requete
+        if (isset($users[$email])) return [];
         $user = [
             'id'         => bin2hex(random_bytes(8)),
             'pass_hash'  => $hash,
@@ -133,12 +115,6 @@ function userSetPassword(string $email, string $hash): void {
     });
 }
 
-/**
- * Supprime un compte : son fichier de donnees, l'utilisateur, toutes ses sessions et les
- * tentatives de connexion ratees notees a son adresse. Tout se fait sous le verrou, et le
- * fichier de donnees part en premier : s'il ne peut pas etre efface, rien d'autre ne bouge
- * et l'on peut reessayer. Renvoie false si le compte n'existe pas (ou plus) sous cet identifiant.
- */
 function userDelete(string $email, string $userId): bool {
     if (!preg_match('/^[a-f0-9]{1,64}$/', $userId)) return false;
     return withLock(function () use ($email, $userId) {
@@ -170,19 +146,12 @@ function userDelete(string $email, string $userId): bool {
     });
 }
 
-// --- Sessions ----------------------------------------------------------------
-// Le jeton ne vit que chez l'appareil. Le serveur n'en garde que l'empreinte (sha256) : une fuite de
-// sessions.php (sauvegarde, dossier mal protege) ne donne aucune session utilisable. Le jeton a 256
-// bits au hasard : un simple sha256 suffit, inutile d'un hachage lent comme pour un mot de passe.
-// Les cles hachees portent le prefixe "h:". Les sessions creees avant ce changement (jeton en clair)
-// sont converties une seule fois, sous verrou, a la premiere lecture : personne n'est deconnecte.
 const SESSION_PREFIX = 'h:';
 
 function sessionKey(string $token): string {
     return SESSION_PREFIX . hash('sha256', $token);
 }
 
-/** @return array<string,array> empreinte du jeton => session (convertit au passage les anciennes) */
 function sessionsRead(): array {
     $sessions = storeRead('sessions');
     foreach (array_keys($sessions) as $key) {
@@ -224,7 +193,6 @@ function sessionGet(string $token): ?array {
     return isset($sessions[$key]) && is_array($sessions[$key]) ? $sessions[$key] : null;
 }
 
-/** Ne reecrit le fichier que si la derniere visite date de plus d'une minute. */
 function sessionTouch(string $token): void {
     $key = sessionKey($token);
     $sessions = sessionsRead();
@@ -249,7 +217,6 @@ function sessionDelete(string $token): void {
     });
 }
 
-/** @return array<string,array> empreinte du jeton => session */
 function sessionsOfUser(string $userId): array {
     $out = [];
     foreach (sessionsRead() as $key => $s) {
@@ -258,7 +225,6 @@ function sessionsOfUser(string $userId): array {
     return $out;
 }
 
-/** $keep = le jeton (en clair) de l'appareil a garder. */
 function sessionsDeleteOthers(string $userId, string $keep): int {
     $keepKey = sessionKey($keep);
     return withLock(function () use ($userId, $keepKey) {
@@ -275,10 +241,6 @@ function sessionsDeleteOthers(string $userId, string $keep): int {
     });
 }
 
-// --- Tentatives de connexion -------------------------------------------------
-// Echecs de connexion recents pour CETTE IP seulement. Compter aussi par e-mail
-// permettait a un tiers connaissant l'adresse de verrouiller le compte a distance
-// (10 tentatives ratees suffisaient a bloquer la victime, meme depuis d'autres IP).
 function attemptsCount(string $ip, int $since): int {
     $n = 0;
     foreach (storeRead('attempts') as $a) {
@@ -304,8 +266,6 @@ function attemptsClear(string $ip, string $email): void {
         $kept = [];
         foreach (storeRead('attempts') as $a) {
             if (!is_array($a)) continue;
-            // Une connexion reussie efface les echecs, jamais le compteur
-            // d'inscriptions : sinon il suffirait de se connecter pour le remettre a zero.
             if (($a['kind'] ?? '') !== '') { $kept[] = $a; continue; }
             if (($a['ip'] ?? '') !== $ip && ($a['email'] ?? '') !== $email) $kept[] = $a;
         }
@@ -313,13 +273,10 @@ function attemptsClear(string $ip, string $email): void {
     });
 }
 
-// --- Inscriptions ------------------------------------------------------------
 function userCount(): int {
     return count(storeRead('users'));
 }
 
-// Inscriptions comptees dans leur propre fichier : une rafale d'echecs de connexion ne
-// peut plus evincer ces enregistrements et diluer la limite de 3 inscriptions par heure.
 function registerCount(string $ip, int $since): int {
     $n = 0;
     foreach (storeRead('registers') as $a) {
@@ -340,8 +297,6 @@ function registerRecord(string $ip, int $since): void {
     });
 }
 
-// --- Synchronisation ---------------------------------------------------------
-/** Temps de passage d'un chrono : 30 entiers au plus (centiemes), chacun entre 1 et 360000. */
 function passages($sp): array {
     if (!is_array($sp)) return [];
     $out = [];
@@ -349,7 +304,6 @@ function passages($sp): array {
     return $out;
 }
 
-/** Metres de chaque seance d'une journee : 3 nombres au plus, chacun entre 0 et 100 000. */
 function seances($s): array {
     if (!is_array($s)) return [];
     $out = [];
@@ -360,13 +314,11 @@ function seances($s): array {
     return $out;
 }
 
-/** Identifiant de competition rattache a un chrono (cid) : 64 caracteres sures au plus, sinon vide. */
 function idCompet($v): string {
     $s = is_string($v) ? trim($v) : '';
     return preg_match('/^[A-Za-z0-9:_-]{1,64}$/', $s) ? $s : '';
 }
 
-/** Contexte d'un chrono : 0 entrainement, 1 competition, 2 relais (depart lance). */
 function contexte($v): int {
     if (is_numeric($v) && (int) $v === 2) return 2;
     return !empty($v) ? 1 : 0;
@@ -376,23 +328,8 @@ function totalSeances(array $s): int {
     return min(100000, array_sum($s));
 }
 
-/**
- * Fusionne ce que l'appareil envoie, puis renvoie tout ce qui a change depuis sa
- * derniere synchro. Lecture, arbitrage et ecriture se font sous un seul verrou.
- *
- * Arbitrage : la valeur dont l'horodatage d'appareil (cu) est le plus recent
- * gagne. A egalite, la derniere arrivee gagne, c'est le meme comportement que
- * la version SQL de ce projet.
- *
- * Les chronos (temps de course) suivent la meme regle, temps par temps, et les
- * items (objectifs, competitions : un type + un petit JSON que le serveur ne lit pas) aussi.
- *
- * @return array{habits:array,entries:array,times:array,items:array}
- */
 function syncMerge(string $userId, int $now, int $since, array $habits, array $entries, array $times = [], array $items = []): array {
     return withLock(function () use ($userId, $now, $since, $habits, $entries, $times, $items) {
-        // Le compte a pu etre supprime entre la verification du jeton et ce verrou : sans ce
-        // controle, une synchro partie juste avant recreerait son fichier de donnees.
         if (!sessionsOfUser($userId)) fail('Session expirée, reconnectez-vous.', 401, 'unauthorized');
         $name = 'user-' . $userId;
         $data = storeRead($name);
@@ -433,9 +370,6 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             $cu = max(0, (int) ($e['u'] ?? 0));
             if (isset($E[$k]) && $cu < (int) ($E[$k]['cu'] ?? 0)) continue;
 
-            // Seances (s) : les metres de chaque seance du jour, a partir de deux ; m reste
-            // le total, seul lu par les anciens clients. Un ancien client n'envoie pas « s » :
-            // s'il n'a pas touche au total, les seances deja connues sont gardees.
             $m = max(0, min(100000, (int) ($e['m'] ?? 0)));
             if (array_key_exists('s', $e)) {
                 $s = seances($e['s']);
@@ -464,22 +398,19 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             $del = !empty($t['del']) ? 1 : 0;
             $ev  = (string) ($t['ev'] ?? '');
             $day = (string) ($t['d'] ?? '');
-            // Un temps supprime n'a plus besoin d'epreuve ni de date valides.
             if (!$del && (!preg_match('/^[a-z0-9-]{1,20}$/', $ev) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $day))) continue;
 
             $cu = max(0, (int) ($t['u'] ?? 0));
             if (isset($T[$id]) && $cu < (int) ($T[$id]['cu'] ?? 0)) continue;
 
-            // cid : la competition ou le temps a ete nage. Un ancien client ne l'envoie pas :
-            // celui deja connu pour ce temps est garde.
             $cid = array_key_exists('cid', $t) ? idCompet($t['cid']) : idCompet($T[$id]['cid'] ?? '');
 
             $T[$id] = $del ? ['del' => 1, 'cu' => $cu, 'ua' => $now] : [
                 'ev'   => $ev,
                 'pool' => ((int) ($t['pool'] ?? 25)) === 50 ? 50 : 25,
-                't'    => max(1, min(360000, (int) ($t['t'] ?? 0))),   // centiemes, 1 h au plus
+                't'    => max(1, min(360000, (int) ($t['t'] ?? 0))),
                 'd'    => $day,
-                'comp' => contexte($t['comp'] ?? 0),                    // 2 = relais, hors record
+                'comp' => contexte($t['comp'] ?? 0),
                 'lieu' => mb_substr((string) ($t['lieu'] ?? ''), 0, 120),
                 'sp'   => passages($t['sp'] ?? []),
                 'cid'  => $cid,
@@ -497,7 +428,6 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             $del  = !empty($it['del']) ? 1 : 0;
             $kind = (string) ($it['k'] ?? '');
             $json = (string) ($it['data'] ?? '');
-            // Le contenu reste opaque pour le serveur : on borne seulement sa taille et on exige du JSON.
             if (!$del && (!preg_match('/^[a-z]{1,12}$/', $kind) || strlen($json) > 4000 || !is_array(json_decode($json, true)))) continue;
 
             $cu = max(0, (int) ($it['u'] ?? 0));
@@ -512,7 +442,6 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             storeWrite($name, ['habits' => $H, 'entries' => $E, 'times' => $T, 'items' => $I]);
         }
 
-        // Tout ce qui a bouge depuis la derniere synchro de cet appareil.
         $outH = [];
         foreach ($H as $id => $h) {
             if ((int) ($h['ua'] ?? 0) <= $since) continue;
