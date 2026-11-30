@@ -1,4 +1,4 @@
-const VERSION = "trak-2026-11-16";
+const VERSION = "trak-2026-11-30";
 const FICHIERS = [
   "trak.html",
   "manifest.json",

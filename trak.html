@@ -3919,6 +3919,7 @@
         Object.keys(State.items).forEach((id) => { if (State.items[id].del && !State.dirtyI[id]) delete State.items[id]; });
       }
 
+      if (data.first) Object.keys(State.log).forEach((k) => { if (!State.log[k].del) State.dirtyE[k] = 1; });
       if (data.first && (data.habits || []).length === 0 && State.habits.length) {
         const t = nowMs();
         State.habits.forEach((h) => { if (!h.u) h.u = t; State.dirtyH[h.id] = 1; });
