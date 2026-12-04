@@ -534,7 +534,7 @@
     .divider { margin-bottom: 20px; }
     nav.tabs {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0;
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       background: var(--color-bg); border-top: 1px solid var(--color-neutral-300);
       box-shadow: 0 -6px 18px rgba(22,19,15,.07);
@@ -828,6 +828,27 @@
   .ac-confirme { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; margin: 4px 0 0; cursor: pointer; }
   .ac-confirme input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--color-accent2-600); }
   .ac-avert { font-size: 14px; line-height: 1.5; color: var(--color-neutral-700); margin: 0 0 16px; }
+  nav.tabs .btn[hidden] { display: none; }
+  .coach-partage { max-width: 420px; }
+  .nageurs-wrap { max-width: 620px; }
+  .nageurs-liste { padding: 4px 22px; margin-top: 8px; }
+  .nageur-ligne {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 12px 0;
+    border: 0; border-top: 1px solid var(--color-neutral-200); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .nageurs-liste li:first-child .nageur-ligne { border-top: 0; }
+  .nageur-ligne:hover .nageur-nom { color: var(--color-accent-700); }
+  .nageur-nom { display: block; font-size: 16px; font-weight: 600; }
+  .nageur-fleche { margin-left: auto; color: var(--color-neutral-600); font-size: 18px; }
+  .nageurs-liste ul { list-style: none; margin: 0; padding: 0; }
+  .nageurs-actions { margin-top: 16px; }
+  .bandeau-carnet {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -10px 0 24px; padding: 8px 8px 8px 16px;
+    background: var(--color-accent-200); border: 1px solid #b8c9f5; border-radius: var(--radius-lg); font-size: 14px;
+  }
+  .bandeau-carnet[hidden] { display: none; }
+  .bandeau-carnet .btn-ghost { margin-left: auto; color: var(--color-accent-700); }
+  body.carnet-ouvert #reglages-btn, body.carnet-ouvert #account-btn { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .icone-btn svg { transition: none; }
     .icone-btn.active svg { transform: none; }
@@ -905,6 +926,7 @@
       <button type="button" class="btn" data-tab="today">Aujourd'hui</button>
       <button type="button" class="btn" data-tab="bilan">Bilan</button>
       <button type="button" class="btn" data-tab="chronos">Chronos</button>
+      <button type="button" class="btn" data-tab="nageurs" hidden>Nageurs</button>
     </nav>
     <button type="button" class="btn account-btn" id="account-btn">
       <span class="sync-dot" id="sync-dot"></span><span class="who" id="account-label">Se connecter</span>
@@ -914,6 +936,7 @@
     </button>
   </header>
   <div class="divider"></div>
+  <div class="bandeau-carnet" id="bandeau-carnet" role="status" hidden></div>
 
   <section id="view-today"></section>
   <div class="bilan-switch" id="bilan-switch" role="group" aria-label="Période du bilan" hidden>
@@ -924,11 +947,12 @@
   <section id="view-year" style="display:none"></section>
   <section id="view-chronos" style="display:none"></section>
   <section id="view-reglages" style="display:none" aria-labelledby="reglages-titre"></section>
+  <section id="view-nageurs" style="display:none" aria-labelledby="nageurs-titre"></section>
 
   <section class="presentation" id="presentation" aria-labelledby="presentation-titre">
     <h2 id="presentation-titre">Trak, le carnet de natation</h2>
     <p>Trak sert à tenir son entraînement de natation au jour le jour : on coche ses séances, on compte les mètres nagés et on note ses chronos, épreuve par épreuve et selon le bassin, 25 ou 50&nbsp;m.</p>
-    <p>Les records personnels et le bilan de la semaine ou de la saison se calculent tout seuls. Pas besoin de compte pour commencer : le carnet reste sur l'appareil, et un compte sert seulement à le retrouver sur le téléphone et l'ordinateur.</p>
+    <p>Les records personnels et le bilan de la semaine ou de la saison se calculent tout seuls. Pas besoin de compte pour commencer : le carnet reste sur l'appareil, et un compte sert à le retrouver sur le téléphone et l'ordinateur, et à le montrer au coach du groupe.</p>
     <p><a href="https://dunandchatellet.fr/fiches/trak.html">Comment Trak a été fait</a></p>
   </section>
 
@@ -1104,7 +1128,7 @@
     persist();
   }
 
-  const Essai = { actif: false, copie: null };
+  const Essai = { actif: false, copie: null, nageur: null };
 
   function persist() {
     if (Essai.actif) return;
@@ -1340,7 +1364,10 @@
     const rg = document.getElementById("reglages-btn");
     rg.classList.toggle("active", State.tab === "reglages");
     rg.setAttribute("aria-pressed", String(State.tab === "reglages"));
-    ["today", "week", "year", "chronos", "reglages"].forEach((t) => {
+    const coach = !!(Account.token && Account.coach);
+    if (!coach && State.tab === "nageurs") State.tab = "today";
+    document.querySelector('.tabs [data-tab="nageurs"]').hidden = !coach;
+    ["today", "week", "year", "chronos", "reglages", "nageurs"].forEach((t) => {
       document.getElementById("view-" + t).style.display = t === State.tab ? "" : "none";
     });
     if (State.tab === "year") caleAnnee(); else SaisonVue.vu = false;
@@ -1893,7 +1920,7 @@
         </div>`;
     }
     return `
-      <p class="p-muted">Pas de compte sur cet appareil : tout reste dans ce navigateur. Un compte, facultatif, synchronise votre carnet entre téléphone et ordinateur.</p>
+      <p class="p-muted">Pas de compte sur cet appareil : tout reste dans ce navigateur. Un compte, facultatif, synchronise votre carnet entre téléphone et ordinateur, et votre coach peut le lire.</p>
       <div class="reglages-actions">
         <button type="button" class="btn" data-action="compte-ouvrir">Se connecter</button>
       </div>`;
@@ -1949,6 +1976,17 @@
           </div>
         </section>
 
+        <section class="reglages-bloc" aria-labelledby="rg-coach">
+          <h2 id="rg-coach">Coach</h2>
+          <p class="p-muted">Avec un compte, votre coach voit votre carnet en entier : jours cochés, mètres, notes, chronos, objectifs et compétitions.
+            Il le voit sans pouvoir rien changer. Écrivez votre nom pour qu'il vous reconnaisse ; sinon, il voit votre adresse e-mail.</p>
+          <div class="coach-partage">
+            <label class="field"><span>Votre prénom et nom, tels que le coach les verra</span>
+              <input class="input" type="text" id="coach-nom" maxlength="60" autocomplete="name" value="${esc(nomCoach())}"></label>
+          </div>
+          <p class="form-msg ok" id="coach-msg" role="status"${Coach.msgNom ? "" : " hidden"}>${esc(Coach.msgNom)}</p>
+        </section>
+
         <section class="reglages-bloc" aria-labelledby="rg-sauvegarde">
           <h2 id="rg-sauvegarde">Sauvegarde</h2>
           <p class="p-muted">Un fichier avec tout votre carnet : habitudes, jours cochés, mètres et notes, chronos, objectifs et compétitions.
@@ -1990,6 +2028,7 @@
         if (f) restaurerFichier(f);
         return;
       }
+      if (inp.id === "coach-nom") { changerNomCoach(); return; }
       const h = act && findHabit(inp.dataset.id);
       if (!h) return;
       if (act === "name") {
@@ -2290,6 +2329,106 @@
     State.dirtyI[id] = 1;
     persist(); Sync.schedule();
   }
+  function nomCoach() {
+    const x = State.items.coach;
+    return x && !x.del && x.k === "coach" && x.data && typeof x.data.nom === "string" ? x.data.nom : "";
+  }
+  function changerNomCoach() {
+    const nom = document.getElementById("coach-nom").value.trim().slice(0, 60);
+    if (nom === nomCoach()) return;
+    ecrireItem("coach", "coach", { nom: nom });
+    Coach.msgNom = !nom ? "Nom retiré : le coach verra votre adresse e-mail."
+      : Account.token ? "C'est noté : le coach vous voit sous ce nom." : "C'est noté. Connectez-vous à votre compte pour que le coach voie votre carnet.";
+    const msg = document.getElementById("coach-msg");
+    msg.textContent = Coach.msgNom;
+    msg.hidden = false;
+  }
+
+  const Coach = { liste: null, charge: false, err: "", msgNom: "" };
+  function renderNageurs() {
+    const el = document.getElementById("view-nageurs");
+    let corps;
+    if (Coach.err) corps = `<p class="form-msg err" role="status">${esc(Coach.err)}</p>`;
+    else if (!Coach.liste) corps = `<p class="p-muted" role="status">Chargement de la liste…</p>`;
+    else if (!Coach.liste.length) corps = `<p class="p-muted">Aucun nageur n'a encore créé son compte Trak.</p>`;
+    else corps = `<div class="card nageurs-liste"><ul>${Coach.liste.map((n) => `
+        <li><button type="button" class="nageur-ligne" data-action="carnet" data-id="${esc(n.id)}">
+          <span><span class="nageur-nom">${esc(n.nom)}</span>
+            <span class="compet-info">${n.m ? formatDistance(n.m) + " nagés cette semaine" : "Rien de nagé cette semaine"}${n.vu ? " · mis à jour " + agoText(n.vu) : ""}</span></span>
+          <span class="nageur-fleche" aria-hidden="true">›</span>
+        </button></li>`).join("")}</ul></div>`;
+    el.innerHTML = `
+      <div class="nageurs-wrap">
+        <h1 id="nageurs-titre" tabindex="-1">Mes nageurs</h1>
+        <p class="p-muted">Tous les nageurs qui ont un compte Trak. Touchez un nom pour ouvrir son carnet : vous le voyez comme lui, sans rien pouvoir changer.</p>
+        ${corps}
+        <div class="reglages-actions nageurs-actions">
+          <button type="button" class="btn" data-action="actualiser"${Coach.charge ? " disabled" : ""}>Actualiser</button>
+        </div>
+      </div>`;
+  }
+  async function chargerNageurs() {
+    if (Coach.charge) return;
+    Coach.charge = true; Coach.err = ""; renderNageurs();
+    try {
+      Coach.liste = (await api("coach.php", { action: "liste" })).nageurs || [];
+    } catch (e) {
+      Coach.err = e.message;
+      if (e.code === "not_coach") { Account.coach = false; saveAccount(); }
+    }
+    Coach.charge = false;
+    renderNageurs(); renderTabs();
+  }
+  async function ouvrirCarnet(id) {
+    const n = (Coach.liste || []).find((x) => x.id === id);
+    if (!n || Coach.charge || Essai.actif) return;
+    Coach.charge = true; Coach.err = ""; renderNageurs();
+    let data;
+    try {
+      data = await api("coach.php", { action: "carnet", id: id });
+    } catch (e) {
+      Coach.charge = false; Coach.err = e.message; renderNageurs();
+      return;
+    }
+    Coach.charge = false;
+    entrerEssai({ habits: [], log: {}, times: {}, items: {} });
+    applyRemote(data);
+    Essai.nageur = n.nom;
+    State.tab = "today";
+    Mascotte.dernierPalier = palierAtteint(metresSaison() / 1000);
+    Mascotte.cleEntete = "";
+    document.body.classList.add("carnet-ouvert");
+    const b = document.getElementById("bandeau-carnet");
+    b.innerHTML = `<span>Carnet de <strong>${esc(n.nom)}</strong>, en lecture seule</span>
+      <button type="button" class="btn btn-ghost" data-action="fermer-carnet"><span aria-hidden="true">←</span> Mes nageurs</button>`;
+    b.hidden = false;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+  function fermerCarnet() {
+    if (!Essai.nageur) return;
+    Essai.nageur = null;
+    document.body.classList.remove("carnet-ouvert");
+    document.getElementById("bandeau-carnet").hidden = true;
+    sortirEssai();
+    State.tab = "nageurs";
+    renderTabs(); renderNageurs();
+    window.scrollTo(0, 0);
+    const t = document.getElementById("nageurs-titre");
+    if (t) t.focus({ preventScroll: true });
+  }
+  function wireCoach() {
+    document.getElementById("view-nageurs").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-action]");
+      if (!b) return;
+      if (b.dataset.action === "actualiser") chargerNageurs();
+      else if (b.dataset.action === "carnet") ouvrirCarnet(b.dataset.id);
+    });
+    document.getElementById("bandeau-carnet").addEventListener("click", (ev) => {
+      if (ev.target.closest('[data-action="fermer-carnet"]')) fermerCarnet();
+    });
+  }
+
   function cleObjectif(ev, pool) { return "obj:" + ev + ":" + pool; }
   function objectif(ev, pool) {
     const x = State.items[cleObjectif(ev, pool)];
@@ -3653,7 +3792,7 @@
 
   const AKEY = "trak.account.v1";
 
-  const Account = { base: "", token: "", email: "", lastEmail: "", lastSync: 0 };
+  const Account = { base: "", token: "", email: "", lastEmail: "", lastSync: 0, coach: false };
 
   const SERVER_URL = "";
 
@@ -3674,6 +3813,7 @@
         Account.email = d.email || "";
         Account.lastEmail = d.lastEmail || "";
         Account.lastSync = d.lastSync || 0;
+        Account.coach = !!d.coach;
       }
     } catch (e) {}
     Account.base = defaultApiBase() || Account.base;
@@ -3685,6 +3825,7 @@
     Account.token = "";
     Account.email = "";
     Account.lastSync = 0;
+    Account.coach = false;
     saveAccount();
   }
 
@@ -3938,6 +4079,7 @@
 
       Account.lastSync = data.now;
       Account.lastEmail = Account.email;
+      if (typeof data.coach === "boolean" && data.coach !== Account.coach) { Account.coach = data.coach; renderTabs(); }
       saveAccount(); persist();
       if (Object.keys(applied.habits).length || Object.keys(applied.entries).length || Object.keys(applied.times).length
         || Object.keys(applied.items).length) renderAfterSync();
@@ -4009,6 +4151,7 @@
     majCompteReglages();
     const presentation = document.getElementById("presentation");
     if (presentation) presentation.hidden = !!Account.token;
+    if (document.querySelector('.tabs [data-tab="nageurs"]').hidden !== !(Account.token && Account.coach)) renderTabs();
     if (!Account.token) {
       dot.className = "sync-dot";
       label.textContent = "Se connecter";
@@ -4043,7 +4186,7 @@
           <span>Mot de passe</span>
           <input class="input" type="password" id="ac-pass" autocomplete="${isRegister ? "new-password" : "current-password"}" required${isRegister ? ' minlength="15"' : ""}>
         </label>
-        ${isRegister ? `<p class="switch-mode" style="margin-top:-4px">15 caractères minimum : une phrase facile à retenir fait l'affaire. Votre e-mail et vos habitudes sont stockés sur le serveur pour la synchronisation : <a href="https://dunandchatellet.fr/mentions-legales.html#donnees" target="_blank" rel="noopener" style="text-decoration:underline">données personnelles</a>.</p>` : ""}
+        ${isRegister ? `<p class="switch-mode" style="margin-top:-4px">15 caractères minimum : une phrase facile à retenir fait l'affaire. Votre e-mail et votre carnet sont stockés sur le serveur pour la synchronisation, et le coach du groupe peut lire votre carnet : <a href="https://dunandchatellet.fr/mentions-legales.html#donnees" target="_blank" rel="noopener" style="text-decoration:underline">données personnelles</a>.</p>` : ""}
         <div class="modal-actions">
           <button type="submit" class="btn btn-primary" ${AccountUI.busy ? "disabled" : ""}>
             ${AccountUI.busy ? "Patientez…" : (isRegister ? "Créer le compte" : "Se connecter")}
@@ -4443,7 +4586,7 @@
     return { habits: habits, log: log, times: times, items: items };
   }
 
-  function entrerEssai() {
+  function entrerEssai(donnees) {
     if (Essai.actif) return;
     clearTimeout(Sync.timer);
     Essai.copie = {
@@ -4451,7 +4594,7 @@
       mascotte: { dernierPalier: Mascotte.dernierPalier, couleur: Mascotte.couleur, accessoire: Mascotte.accessoire }
     };
     Essai.actif = true;
-    const d = donneesEssai();
+    const d = donnees || donneesEssai();
     Object.assign(State, {
       habits: d.habits, log: d.log, gone: {}, times: d.times, items: d.items,
       dirtyH: {}, dirtyE: {}, dirtyT: {}, dirtyI: {},
@@ -4682,6 +4825,12 @@
 
   document.querySelectorAll(".tabs .btn").forEach((b) => {
     b.addEventListener("click", () => {
+      if (b.dataset.tab === "nageurs") {
+        if (Essai.nageur) { fermerCarnet(); return; }
+        State.tab = "nageurs"; renderTabs(); chargerNageurs();
+        window.scrollTo(0, 0);
+        return;
+      }
       if (b.dataset.tab === "today") allerJour(State.today);
       State.tab = b.dataset.tab === "bilan" ? State.bilan : b.dataset.tab; renderTabs(); retracerCourbe(); caleAnnee();
       window.scrollTo(0, 0);
@@ -4701,6 +4850,7 @@
   wireMascotte();
   wireVisite();
   wireReglages();
+  wireCoach();
   renderAccountButton();
   if (Account.token) Sync.run();
   let visiteVue = true;

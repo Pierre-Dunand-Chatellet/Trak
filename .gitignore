@@ -10,3 +10,6 @@ uploads/
 _ds/
 ios-frame.jsx
 .thumbnail
+
+# Adresses des comptes coach
+api/config.php

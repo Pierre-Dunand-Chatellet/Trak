@@ -20,7 +20,8 @@ Trois onglets et un écran de réglages, dans une seule page :
 | Bilan · Saison | La saison sportive (1er septembre → 31 août) : une case par jour, kilomètres nagés, volume semaine par semaine, séries en cours |
 | Chronos · Records | Temps par épreuve et par bassin (25 / 50 m), temps de passage, records personnels, objectif de temps, courbe de progression ; chaque temps se modifie. Export CSV et fiche PDF pour l'entraîneur |
 | Chronos · Compétitions | Compétitions à venir (compte à rebours, épreuves engagées, temps limites) et passées, avec les temps qui y ont été nagés. Après une compétition, une carte propose d'entrer ses temps |
-| Réglages | Habitudes (créer, renommer, objectif par semaine, « compter les mètres »), sauvegarde complète en fichier et restauration, compte |
+| Réglages | Habitudes (créer, renommer, objectif par semaine, « compter les mètres »), sauvegarde complète en fichier et restauration, compte, nom montré au coach |
+| Nageurs (coach seulement) | Le compte du coach voit la liste de tous les nageurs (mètres de la semaine, dernière mise à jour) et ouvre le carnet de chacun en lecture seule |
 
 Une série compte les **semaines** d'affilée où l'objectif de l'habitude est tenu : cinq
 séances sur sept suffisent pour un objectif de cinq, un jour de repos ne casse rien.
@@ -56,6 +57,7 @@ interrompue ne laisse jamais un fichier à moitié écrit.
 | `api/auth.php` | Inscription, connexion, jetons, suppression du compte |
 | `api/store.php` | Lecture et écriture des données |
 | `api/sync.php` | Fusion entre appareils |
+| `api/coach.php` | Liste des nageurs et lecture d'un carnet, pour le compte du coach |
 | `api/_core.php` | Réglages communs, garde-fous, erreurs |
 
 L'architecture du back est détaillée dans [`api/LISEZMOI.md`](api/LISEZMOI.md).
@@ -84,7 +86,9 @@ et de design, les tests, les corrections et la mise en ligne — et je continue 
 
 Déposer `trak.html` et le dossier `api/` côte à côte sur un hébergement PHP 7.4 ou plus
 récent, servi en HTTPS, avec `manifest.json`, `sw.js`, `fonts/` et `Image/`. Le dossier
-`api/data/` est créé tout seul à la première inscription.
+`api/data/` est créé tout seul à la première inscription. Pour le compte du coach, créer
+`api/config.php` avec `<?php const TRAK_COACHS = ['adresse@du.coach'];` (fichier non
+versionné).
 
 Détails dans [`api/LISEZMOI.md`](api/LISEZMOI.md).
 

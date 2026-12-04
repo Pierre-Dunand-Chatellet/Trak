@@ -11,6 +11,8 @@ Backend minimal en PHP : un compte, plusieurs appareils, les mêmes données par
 | `_core.php` | Réponses JSON, vérification du jeton. Pas appelé directement. |
 | `auth.php` | Inscription, connexion, déconnexion, mot de passe, liste des appareils, suppression du compte. |
 | `sync.php` | Envoi et réception des habitudes et des jours cochés, en un aller-retour. |
+| `coach.php` | Pour le compte du coach : liste des nageurs, lecture d'un carnet. |
+| `config.php` | Facultatif, hors de git : adresses des comptes coach (`TRAK_COACHS`). |
 | `.htaccess` | Rétablit l'en-tête `Authorization` que certains Apache suppriment. |
 | `test.php` | Vérifie que l'hébergement est compatible. **À supprimer après vérification.** |
 | `data/` | Créé automatiquement. Contient les comptes et les données. |
@@ -181,6 +183,27 @@ chronos en file d'envoi au lieu de les croire envoyés.
 - Les autres appareils reçoivent `unauthorized` à leur synchro suivante et se déconnectent.
   Les données gardées dans les navigateurs ne sont pas touchées.
 - Un ancien client ne connaît pas cette action : rien ne change pour lui.
+
+## Compte du coach (2026-12-03)
+
+- Choix de Pierre : le coach voit **tous** les comptes, sans accord à cocher (Trak sert au
+  groupe d'entraînement). C'est dit à l'inscription et dans les mentions légales ; pour ne
+  plus être visible, on supprime son compte.
+- Le nom montré au coach est un élément synchronisé comme les autres : `items["coach"]`,
+  `k = "coach"`, `data = {"nom": "..."}`, réglé dans les Réglages. Sans nom, le coach voit
+  l'adresse e-mail.
+- Le coach est un compte ordinaire dont l'adresse figure dans `TRAK_COACHS`, défini dans
+  `config.php` (facultatif, hors de git : l'adresse ne part jamais sur GitHub). Il crée
+  lui-même son compte et son mot de passe. `sync.php` renvoie `coach: true` pour lui.
+- `coach.php`, réservé à ce compte (sinon 403 `not_coach`) :
+  - `liste` : tous les comptes sauf ceux des coachs, `{id, nom, m, vu}` (mètres nagés
+    depuis lundi, dernière modification).
+  - `carnet` + `id` : le carnet complet au format de `sync.php` (`exporter()`, partagé avec
+    `syncMerge()`), ou 404 `not_found`.
+- Côté page, le carnet s'ouvre dans le mode « essai » du guide : rien n'est enregistré
+  sur l'appareil du coach ni renvoyé au serveur, et sa propre synchro reprend en sortant.
+- `TRAK_MAX_ACCOUNTS` passe à 50 et la limite d'inscriptions à 10 par heure et par IP,
+  pour qu'un groupe puisse s'inscrire depuis le même Wi-Fi.
 
 ## Hors ligne
 

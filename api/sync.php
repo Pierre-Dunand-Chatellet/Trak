@@ -31,6 +31,7 @@ jsonOut([
     'now'     => $now,
     'first'   => $since === 0,
     'api'     => 3,
+    'coach'   => estCoach($user['email']),
     'habits'  => $out['habits'],
     'entries' => $out['entries'],
     'times'   => $out['times'],

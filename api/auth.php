@@ -25,7 +25,7 @@ function register(array $in): void {
     if (userCount() >= TRAK_MAX_ACCOUNTS) {
         fail('Les inscriptions sont fermées sur ce serveur.', 403, 'closed');
     }
-    if (registerCount(clientIp(), time() - 3600) >= 3) {
+    if (registerCount(clientIp(), time() - 3600) >= 10) {
         fail('Trop de comptes créés depuis cette connexion. Réessayez plus tard.', 429, 'throttled');
     }
 
