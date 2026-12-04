@@ -6,9 +6,16 @@ mb_internal_encoding('UTF-8');
 const TRAK_TOKEN_TTL    = 60 * 60 * 24 * 365;
 const TRAK_MIN_PASSWORD = 15;
 
-const TRAK_MAX_ACCOUNTS = 15;
+const TRAK_MAX_ACCOUNTS = 50;
 
 const TRAK_ALLOW_FILE_ORIGIN = false;
+
+if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
+if (!defined('TRAK_COACHS')) define('TRAK_COACHS', []);
+
+function estCoach(string $email): bool {
+    return in_array(mb_strtolower(trim($email)), array_map(fn($e) => mb_strtolower(trim((string) $e)), TRAK_COACHS), true);
+}
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '') {

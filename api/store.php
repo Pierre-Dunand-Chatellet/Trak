@@ -442,69 +442,118 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             storeWrite($name, ['habits' => $H, 'entries' => $E, 'times' => $T, 'items' => $I]);
         }
 
-        $outH = [];
-        foreach ($H as $id => $h) {
-            if ((int) ($h['ua'] ?? 0) <= $since) continue;
-            $outH[] = [
-                'id'   => (string) $id,
-                'name' => (string) ($h['name'] ?? ''),
-                'goal' => (int) ($h['goal'] ?? 5),
-                'dist' => (int) ($h['dist'] ?? 0),
-                'pos'  => (int) ($h['pos'] ?? 0),
-                'del'  => (int) ($h['del'] ?? 0),
-                'u'    => (int) ($h['cu'] ?? 0),
-            ];
-        }
-        usort($outH, fn($a, $b) => ($a['pos'] <=> $b['pos']) ?: strcmp($a['id'], $b['id']));
-
-        $outE = [];
-        foreach ($E as $k => $e) {
-            if ((int) ($e['ua'] ?? 0) <= $since) continue;
-            $sep = strrpos((string) $k, '|');
-            if ($sep === false) continue;
-            $outE[] = [
-                'h'    => substr((string) $k, 0, $sep),
-                'd'    => substr((string) $k, $sep + 1),
-                'done' => (int) ($e['done'] ?? 0),
-                'note' => (string) ($e['note'] ?? ''),
-                'm'    => (int) ($e['m'] ?? 0),
-                's'    => seances($e['s'] ?? []),
-                'del'  => (int) ($e['del'] ?? 0),
-                'u'    => (int) ($e['cu'] ?? 0),
-            ];
-        }
-        usort($outE, fn($a, $b) => strcmp($a['d'], $b['d']));
-
-        $outT = [];
-        foreach ($T as $id => $t) {
-            if ((int) ($t['ua'] ?? 0) <= $since) continue;
-            $outT[] = [
-                'id'   => (string) $id,
-                'ev'   => (string) ($t['ev'] ?? ''),
-                'pool' => (int) ($t['pool'] ?? 25),
-                't'    => (int) ($t['t'] ?? 0),
-                'd'    => (string) ($t['d'] ?? ''),
-                'comp' => contexte($t['comp'] ?? 0),
-                'lieu' => (string) ($t['lieu'] ?? ''),
-                'sp'   => passages($t['sp'] ?? []),
-                'cid'  => idCompet($t['cid'] ?? ''),
-                'del'  => (int) ($t['del'] ?? 0),
-                'u'    => (int) ($t['cu'] ?? 0),
-            ];
-        }
-
-        $outI = [];
-        foreach ($I as $id => $it) {
-            if ((int) ($it['ua'] ?? 0) <= $since) continue;
-            $outI[] = [
-                'id'   => (string) $id,
-                'k'    => (string) ($it['k'] ?? ''),
-                'data' => (string) ($it['data'] ?? ''),
-                'del'  => (int) ($it['del'] ?? 0),
-                'u'    => (int) ($it['cu'] ?? 0),
-            ];
-        }
-
-        return ['habits' => $outH, 'entries' => $outE, 'times' => $outT, 'items' => $outI];
+        return exporter($H, $E, $T, $I, $since);
     });
+}
+
+function exporter(array $H, array $E, array $T, array $I, int $since): array {
+    $outH = [];
+    foreach ($H as $id => $h) {
+        if ((int) ($h['ua'] ?? 0) <= $since) continue;
+        $outH[] = [
+            'id'   => (string) $id,
+            'name' => (string) ($h['name'] ?? ''),
+            'goal' => (int) ($h['goal'] ?? 5),
+            'dist' => (int) ($h['dist'] ?? 0),
+            'pos'  => (int) ($h['pos'] ?? 0),
+            'del'  => (int) ($h['del'] ?? 0),
+            'u'    => (int) ($h['cu'] ?? 0),
+        ];
+    }
+    usort($outH, fn($a, $b) => ($a['pos'] <=> $b['pos']) ?: strcmp($a['id'], $b['id']));
+
+    $outE = [];
+    foreach ($E as $k => $e) {
+        if ((int) ($e['ua'] ?? 0) <= $since) continue;
+        $sep = strrpos((string) $k, '|');
+        if ($sep === false) continue;
+        $outE[] = [
+            'h'    => substr((string) $k, 0, $sep),
+            'd'    => substr((string) $k, $sep + 1),
+            'done' => (int) ($e['done'] ?? 0),
+            'note' => (string) ($e['note'] ?? ''),
+            'm'    => (int) ($e['m'] ?? 0),
+            's'    => seances($e['s'] ?? []),
+            'del'  => (int) ($e['del'] ?? 0),
+            'u'    => (int) ($e['cu'] ?? 0),
+        ];
+    }
+    usort($outE, fn($a, $b) => strcmp($a['d'], $b['d']));
+
+    $outT = [];
+    foreach ($T as $id => $t) {
+        if ((int) ($t['ua'] ?? 0) <= $since) continue;
+        $outT[] = [
+            'id'   => (string) $id,
+            'ev'   => (string) ($t['ev'] ?? ''),
+            'pool' => (int) ($t['pool'] ?? 25),
+            't'    => (int) ($t['t'] ?? 0),
+            'd'    => (string) ($t['d'] ?? ''),
+            'comp' => contexte($t['comp'] ?? 0),
+            'lieu' => (string) ($t['lieu'] ?? ''),
+            'sp'   => passages($t['sp'] ?? []),
+            'cid'  => idCompet($t['cid'] ?? ''),
+            'del'  => (int) ($t['del'] ?? 0),
+            'u'    => (int) ($t['cu'] ?? 0),
+        ];
+    }
+
+    $outI = [];
+    foreach ($I as $id => $it) {
+        if ((int) ($it['ua'] ?? 0) <= $since) continue;
+        $outI[] = [
+            'id'   => (string) $id,
+            'k'    => (string) ($it['k'] ?? ''),
+            'data' => (string) ($it['data'] ?? ''),
+            'del'  => (int) ($it['del'] ?? 0),
+            'u'    => (int) ($it['cu'] ?? 0),
+        ];
+    }
+
+    return ['habits' => $outH, 'entries' => $outE, 'times' => $outT, 'items' => $outI];
+}
+
+function nomAffiche(array $data): string {
+    $it = $data['items']['coach'] ?? null;
+    if (!is_array($it) || !empty($it['del']) || ($it['k'] ?? '') !== 'coach') return '';
+    $d = json_decode((string) ($it['data'] ?? ''), true);
+    return is_array($d) ? trim(mb_substr((string) ($d['nom'] ?? ''), 0, 60)) : '';
+}
+
+function nageurs(): array {
+    $lundi = date('Y-m-d', strtotime('monday this week'));
+    $out = [];
+    foreach (storeRead('users') as $email => $u) {
+        $id = (string) ($u['id'] ?? '');
+        if (!preg_match('/^[a-f0-9]{1,64}$/', $id) || estCoach((string) $email)) continue;
+        $data = storeRead('user-' . $id);
+        $nom = nomAffiche($data);
+        $H = is_array($data['habits'] ?? null) ? $data['habits'] : [];
+        $m = 0;
+        $vu = 0;
+        foreach (['habits', 'entries', 'times', 'items'] as $c) {
+            foreach ((is_array($data[$c] ?? null) ? $data[$c] : []) as $x) $vu = max($vu, (int) ($x['ua'] ?? 0));
+        }
+        foreach ((is_array($data['entries'] ?? null) ? $data['entries'] : []) as $k => $e) {
+            $sep = strrpos((string) $k, '|');
+            if ($sep === false || !empty($e['del'])) continue;
+            $hid = substr((string) $k, 0, $sep);
+            if (substr((string) $k, $sep + 1) >= $lundi && !empty($H[$hid]['dist']) && empty($H[$hid]['del'])) $m += (int) ($e['m'] ?? 0);
+        }
+        $out[] = ['id' => $id, 'nom' => $nom !== '' ? $nom : (string) $email, 'm' => $m, 'vu' => $vu];
+    }
+    usort($out, fn($a, $b) => strcasecmp($a['nom'], $b['nom']));
+    return $out;
+}
+
+function carnetNageur(string $id): ?array {
+    if (!preg_match('/^[a-f0-9]{1,64}$/', $id)) return null;
+    $connu = false;
+    foreach (storeRead('users') as $email => $u) {
+        if (($u['id'] ?? '') === $id) { $connu = !estCoach((string) $email); break; }
+    }
+    if (!$connu) return null;
+    $data = storeRead('user-' . $id);
+    $c = fn($k) => is_array($data[$k] ?? null) ? $data[$k] : [];
+    return exporter($c('habits'), $c('entries'), $c('times'), $c('items'), 0);
 }
