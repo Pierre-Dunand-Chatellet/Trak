@@ -314,6 +314,10 @@ function seances($s): array {
     return $out;
 }
 
+function ressenti($v): ?int {
+    return is_int($v) && $v >= 0 && $v <= 10 ? $v : null;
+}
+
 function idCompet($v): string {
     $s = is_string($v) ? trim($v) : '';
     return preg_match('/^[A-Za-z0-9:_-]{1,64}$/', $s) ? $s : '';
@@ -379,11 +383,15 @@ function syncMerge(string $userId, int $now, int $since, array $habits, array $e
             }
             if (count($s) > 1 && empty($e['del'])) $m = totalSeances($s); else $s = [];
 
+            $r = array_key_exists('r', $e) ? ressenti($e['r']) : ressenti($E[$k]['r'] ?? null);
+            if (empty($e['done']) || !empty($e['del'])) $r = null;
+
             $E[$k] = [
                 'done' => !empty($e['done']) ? 1 : 0,
                 'note' => mb_substr((string) ($e['note'] ?? ''), 0, 2000),
                 'm'    => $m,
                 's'    => $s,
+                'r'    => $r,
                 'del'  => !empty($e['del']) ? 1 : 0,
                 'cu'   => $cu,
                 'ua'   => $now,
@@ -474,6 +482,7 @@ function exporter(array $H, array $E, array $T, array $I, int $since): array {
             'note' => (string) ($e['note'] ?? ''),
             'm'    => (int) ($e['m'] ?? 0),
             's'    => seances($e['s'] ?? []),
+            'r'    => ressenti($e['r'] ?? null),
             'del'  => (int) ($e['del'] ?? 0),
             'u'    => (int) ($e['cu'] ?? 0),
         ];
@@ -531,6 +540,8 @@ function nageurs(): array {
         $H = is_array($data['habits'] ?? null) ? $data['habits'] : [];
         $m = 0;
         $vu = 0;
+        $r = null;
+        $rd = '';
         foreach (['habits', 'entries', 'times', 'items'] as $c) {
             foreach ((is_array($data[$c] ?? null) ? $data[$c] : []) as $x) $vu = max($vu, (int) ($x['ua'] ?? 0));
         }
@@ -538,9 +549,12 @@ function nageurs(): array {
             $sep = strrpos((string) $k, '|');
             if ($sep === false || !empty($e['del'])) continue;
             $hid = substr((string) $k, 0, $sep);
-            if (substr((string) $k, $sep + 1) >= $lundi && !empty($H[$hid]['dist']) && empty($H[$hid]['del'])) $m += (int) ($e['m'] ?? 0);
+            $day = substr((string) $k, $sep + 1);
+            if (empty($H[$hid]['dist']) || !empty($H[$hid]['del'])) continue;
+            if ($day >= $lundi) $m += (int) ($e['m'] ?? 0);
+            if ($day > $rd && ressenti($e['r'] ?? null) !== null) { $r = $e['r']; $rd = $day; }
         }
-        $out[] = ['id' => $id, 'nom' => $nom !== '' ? $nom : (string) $email, 'm' => $m, 'vu' => $vu];
+        $out[] = ['id' => $id, 'nom' => $nom !== '' ? $nom : (string) $email, 'm' => $m, 'vu' => $vu, 'r' => $r, 'rd' => $rd];
     }
     usort($out, fn($a, $b) => strcasecmp($a['nom'], $b['nom']));
     return $out;

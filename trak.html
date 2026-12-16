@@ -658,6 +658,24 @@
   .seance-retirer { padding: 4px 10px; font-size: 18px; font-weight: 400; line-height: 1; color: var(--color-neutral-700); }
   .seances-total { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .seance-plus { padding: 8px 10px; }
+  .ressenti { margin: 12px 0 0 48px; max-width: 420px; }
+  .ressenti-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13px; color: var(--color-neutral-700); }
+  .ressenti-tete output { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .ressenti input { display: block; width: 100%; height: 36px; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+  .ressenti input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #2f9e44, #f2b705, #d92d20); }
+  .ressenti input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #2f9e44, #f2b705, #d92d20); }
+  .ressenti input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -8px; border: 3px solid var(--color-text); border-radius: 50%; background: var(--color-text); }
+  .ressenti input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border: 3px solid var(--color-text); border-radius: 50%; background: var(--color-text); }
+  .ressenti input:disabled { cursor: default; }
+  .ressenti input:focus-visible { outline: none; }
+  .ressenti input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-accent2-800); outline-offset: 2px; }
+  .ressenti input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-accent2-800); outline-offset: 2px; }
+  .ressenti.a-noter input::-webkit-slider-thumb { background: #fff; }
+  .ressenti.a-noter input::-moz-range-thumb { background: #fff; }
+  .ressenti.a-noter output { font-weight: 400; color: var(--color-neutral-700); }
+  .ressenti-reperes { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-neutral-700); }
+  .week-table .ressenti-nom { font-weight: 400; color: var(--color-neutral-700); }
+  .week-table .ressenti-jour { width: 38px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .week-table .jour-lien {
     display: block; width: 100%; font: inherit; color: inherit; background: none; border: 0;
     border-radius: 8px; padding: 4px 0; cursor: pointer; transition: background .15s;
@@ -670,6 +688,9 @@
     .seances { margin-left: 56px; gap: 8px 10px; }
     .seances .input { min-height: 44px; }
     .seance-retirer, .seance-plus { min-height: 44px; min-width: 44px; }
+    .ressenti { margin-left: 0; max-width: none; }
+    .ressenti input { height: 44px; }
+    .week-table .ressenti-jour { width: auto; }
     .week-table .jour-lien { min-height: 44px; }
   }
 
@@ -1171,13 +1192,20 @@
     if (!Array.isArray(s)) return [];
     return s.slice(0, MAX_SEANCES).map((x) => Math.max(0, Math.min(100000, Math.round(Number(x) || 0))));
   }
+  function ressentiValide(r) { return Number.isInteger(r) && r >= 0 && r <= 10; }
+  function ressentiDe(id, day) {
+    const e = State.log[id + "|" + day];
+    return e && !e.del && e.done && ressentiValide(e.r) ? e.r : null;
+  }
   function ecrireEntree(id, day, maj) {
     const k = id + "|" + day;
     const prev = State.log[k] && !State.log[k].del ? State.log[k] : null;
     const e = { done: !!(prev && prev.done), note: prev ? prev.note || "" : "", m: prev ? prev.m || 0 : 0, u: nowMs() };
     if (prev && Array.isArray(prev.s) && prev.s.length > 1) e.s = prev.s.slice();
+    if (prev) e.r = prev.r;
     Object.assign(e, maj);
     if (!Array.isArray(e.s) || e.s.length < 2) delete e.s;
+    if (!e.done || !ressentiValide(e.r)) delete e.r;
     State.log[k] = e;
     State.dirtyE[k] = 1;
     return e;
@@ -1190,6 +1218,10 @@
   }
   function setNote(id, day, note) {
     ecrireEntree(id, day, { note: note });
+    persist(); Sync.schedule();
+  }
+  function setRessenti(id, day, r) {
+    ecrireEntree(id, day, { r: r });
     persist(); Sync.schedule();
   }
   function majSeances(id, day, liste) {
@@ -1372,6 +1404,16 @@
     if (State.tab === "year") caleAnnee(); else SaisonVue.vu = false;
   }
 
+  function texteRessenti(r) { return r === null ? (Essai.nageur ? "Pas noté" : "À noter : glissez le curseur") : r + " / 10"; }
+  function ressentiHtml(id, day) {
+    const r = ressentiDe(id, day);
+    return `<div class="ressenti${r === null ? " a-noter" : ""}">
+        <div class="ressenti-tete"><label for="ressenti-${esc(id)}">Ressenti de la séance</label><output for="ressenti-${esc(id)}">${texteRessenti(r)}</output></div>
+        <input type="range" id="ressenti-${esc(id)}" min="0" max="10" step="1" value="${r === null ? 5 : r}" aria-valuetext="${r === null ? "Pas encore noté" : r + " sur 10"}" data-action="ressenti" data-id="${esc(id)}"${Essai.nageur ? " disabled" : ""}>
+        <div class="ressenti-reperes" aria-hidden="true"><span>0 : très simple</span><span>10 : très, très dur</span></div>
+      </div>`;
+  }
+
   function renderToday() {
     const el = document.getElementById("view-today");
     if (State.jour > State.today) State.jour = State.today;
@@ -1425,6 +1467,7 @@
           ? `<button type="button" class="btn btn-ghost seance-plus" data-action="seance-plus" data-id="${esc(h.id)}">+ séance</button>`
           : "";
         metres = `<div class="seances">${cases}${total}${plus}</div>`;
+        if (entry.done) metres += ressentiHtml(h.id, jour);
       }
       return `<div class="habit-row" data-id="${esc(h.id)}">
         <div class="top">
@@ -1478,6 +1521,21 @@
     }));
     el.querySelectorAll('[data-action="note-input"]').forEach((inp) => {
       inp.addEventListener("change", () => setNote(inp.dataset.id, jour, inp.value));
+    });
+    el.querySelectorAll('[data-action="ressenti"]').forEach((inp) => {
+      const montrer = () => {
+        const bloc = inp.closest(".ressenti");
+        bloc.classList.remove("a-noter");
+        bloc.querySelector("output").textContent = texteRessenti(Number(inp.value));
+        inp.setAttribute("aria-valuetext", inp.value + " sur 10");
+      };
+      const garder = () => {
+        montrer();
+        if (ressentiDe(inp.dataset.id, jour) !== Number(inp.value)) setRessenti(inp.dataset.id, jour, Number(inp.value));
+      };
+      inp.addEventListener("input", montrer);
+      inp.addEventListener("change", garder);
+      inp.addEventListener("click", garder);
     });
     el.querySelectorAll('[data-action="metres"]').forEach((inp) => {
       inp.addEventListener("change", () => {
@@ -1556,7 +1614,12 @@
         const ns = m ? nbSeances(h.id, day) : 0;
         return `<button type="button" class="week-cell ${cls}" title="${esc(h.name)}, ${day}${m ? ", " + (ns > 1 ? ns + " séances, " : "") + m + " m" : ""}" ${future ? "disabled" : `data-action="toggle" data-id="${esc(h.id)}" data-day="${day}"`}>${done ? "✓" : ""}</button>`;
       }).join("");
-      return `<div class="rowname">${esc(h.name)}</div>${cellsHtml}<div class="total">${c}/7</div>`;
+      const notes = h.dist ? weekDays.map((day) => ressentiDe(h.id, day)) : [];
+      const connus = notes.filter((r) => r !== null);
+      const ressentis = connus.length ? `<div class="rowname ressenti-nom">Ressenti sur 10</div>`
+        + notes.map((r, i) => `<div class="ressenti-jour">${r === null ? "" : `<span class="sr-only">${DOW_LONG[i]} : </span>${r}`}</div>`).join("")
+        + `<div class="total">moy. ${(connus.reduce((a, r) => a + r, 0) / connus.length).toFixed(1).replace(".", ",")}</div>` : "";
+      return `<div class="rowname">${esc(h.name)}</div>${cellsHtml}<div class="total">${c}/7</div>${ressentis}`;
     }).join("");
 
     const wEnd = addDays(wStart, 6);
@@ -1977,7 +2040,7 @@
 
         <section class="reglages-bloc" aria-labelledby="rg-coach">
           <h2 id="rg-coach">Coach</h2>
-          <p class="p-muted">Avec un compte, votre coach voit votre carnet en entier : jours cochés, mètres, notes, chronos, objectifs et compétitions.
+          <p class="p-muted">Avec un compte, votre coach voit votre carnet en entier : jours cochés, mètres, ressentis, notes, chronos, objectifs et compétitions.
             Il le voit sans pouvoir rien changer. Écrivez votre nom pour qu'il vous reconnaisse ; sinon, il voit votre adresse e-mail.</p>
           <div class="coach-partage">
             <label class="field"><span>Votre prénom et nom, tels que le coach les verra</span>
@@ -1988,7 +2051,7 @@
 
         <section class="reglages-bloc" aria-labelledby="rg-sauvegarde">
           <h2 id="rg-sauvegarde">Sauvegarde</h2>
-          <p class="p-muted">Un fichier avec tout votre carnet : habitudes, jours cochés, mètres et notes, chronos, objectifs et compétitions.
+          <p class="p-muted">Un fichier avec tout votre carnet : habitudes, jours cochés, mètres, ressentis et notes, chronos, objectifs et compétitions.
             Gardez-le pour changer d'appareil ou revenir en arrière. Restaurer remplace les données actuelles par celles du fichier.</p>
           <div class="reglages-actions">
             <button type="button" class="btn" data-action="sauvegarder">Télécharger une sauvegarde</button>
@@ -2099,6 +2162,7 @@
       if (!e || e.del || !(e.done || e.note || e.m)) return;
       const x = { done: e.done ? 1 : 0, note: e.note || "", m: e.m || 0 };
       if (Array.isArray(e.s) && e.s.length > 1) x.s = e.s.slice();
+      if (e.done && ressentiValide(e.r)) x.r = e.r;
       log[k] = x;
     });
     const times = {};
@@ -2175,6 +2239,7 @@
       const x = { done: !!e.done, note: texteBorne(e.note, 2000), m: entier(e.m, 0, 100000) };
       const s = nettoyerSeances(e.s).filter((v) => v > 0);
       if (s.length > 1) { x.s = s; x.m = totalSeances(s); }
+      if (x.done && ressentiValide(e.r)) x.r = e.r;
       if (x.done || x.note || x.m) d.log[k] = x;
     });
     const times = objet(o.times);
@@ -2353,7 +2418,7 @@
     else corps = `<div class="card nageurs-liste"><ul>${Coach.liste.map((n) => `
         <li><button type="button" class="nageur-ligne" data-action="carnet" data-id="${esc(n.id)}">
           <span><span class="nageur-nom">${esc(n.nom)}</span>
-            <span class="compet-info">${n.m ? formatDistance(n.m) + " nagés cette semaine" : "Rien de nagé cette semaine"}${n.vu ? " · mis à jour " + agoText(n.vu) : ""}</span></span>
+            <span class="compet-info">${n.m ? formatDistance(n.m) + " nagés cette semaine" : "Rien de nagé cette semaine"}${ressentiValide(n.r) ? " · dernier ressenti " + n.r + "/10 (" + dateCourte(n.rd) + ")" : ""}${n.vu ? " · mis à jour " + agoText(n.vu) : ""}</span></span>
           <span class="nageur-fleche" aria-hidden="true">›</span>
         </button></li>`).join("")}</ul></div>`;
     el.innerHTML = `
@@ -3867,7 +3932,7 @@
     const base = { h: k.slice(0, i), d: k.slice(i + 1) };
     if (!e) return { h: base.h, d: base.d, done: 0, note: "", m: 0, s: [], del: 1, u: nowMs() };
     return { h: base.h, d: base.d, done: e.done ? 1 : 0, note: e.note || "", m: e.m || 0,
-      s: Array.isArray(e.s) && e.s.length > 1 ? e.s : [], del: e.del ? 1 : 0, u: e.u || 0 };
+      s: Array.isArray(e.s) && e.s.length > 1 ? e.s : [], r: ressentiValide(e.r) ? e.r : null, del: e.del ? 1 : 0, u: e.u || 0 };
   }
   function payloadTime(id) {
     const x = State.times[id];
@@ -3917,6 +3982,7 @@
         if (local.sx) e.sx = 1;
       }
       if (s.length > 1 && totalSeances(s) === e.m) e.s = s;
+      if (e.done && ressentiValide(re.r)) e.r = re.r;
       State.log[k] = e;
     });
 

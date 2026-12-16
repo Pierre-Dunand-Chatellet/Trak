@@ -15,13 +15,13 @@ Trois onglets et un écran de réglages, dans une seule page :
 
 | Vue | Contenu |
 | --- | --- |
-| Aujourd'hui | Cocher ses habitudes, mètres nagés (jusqu'à trois séances le même jour), note du jour, série en cours, volume et objectifs de la semaine. Les flèches ouvrent les jours passés pour les compléter |
+| Aujourd'hui | Cocher ses habitudes, mètres nagés (jusqu'à trois séances le même jour), note du jour, ressenti de la séance de 0 à 10, série en cours, volume et objectifs de la semaine. Les flèches ouvrent les jours passés pour les compléter |
 | Bilan · Semaine | Les sept jours d'un coup d'œil, les notes, et la part des objectifs tenus sur les quatre dernières semaines |
 | Bilan · Saison | La saison sportive (1er septembre → 31 août) : une case par jour, kilomètres nagés, volume semaine par semaine, séries en cours |
 | Chronos · Records | Temps par épreuve et par bassin (25 / 50 m), temps de passage, records personnels, objectif de temps, courbe de progression ; chaque temps se modifie. Export CSV et fiche PDF pour l'entraîneur |
 | Chronos · Compétitions | Compétitions à venir (compte à rebours, épreuves engagées, temps limites) et passées, avec les temps qui y ont été nagés. Après une compétition, une carte propose d'entrer ses temps |
 | Réglages | Habitudes (créer, renommer, objectif par semaine, « compter les mètres »), sauvegarde complète en fichier et restauration, compte, nom montré au coach |
-| Nageurs (coach seulement) | Le compte du coach voit la liste de tous les nageurs (mètres de la semaine, dernière mise à jour) et ouvre le carnet de chacun en lecture seule |
+| Nageurs (coach seulement) | Le compte du coach voit la liste de tous les nageurs (mètres de la semaine, dernier ressenti, dernière mise à jour) et ouvre le carnet de chacun en lecture seule |
 
 Une série compte les **semaines** d'affilée où l'objectif de l'habitude est tenu : cinq
 séances sur sept suffisent pour un objectif de cinq, un jour de repos ne casse rien.
@@ -67,7 +67,7 @@ L'architecture du back est détaillée dans [`api/LISEZMOI.md`](api/LISEZMOI.md)
 - L'API **refuse les connexions non chiffrées** (403) : sans ça, un mot de passe tapé sur
   `http://` circulerait en clair. `api/.htaccess` a son propre moteur de réécriture, donc la
   redirection https du site ne s'y applique pas.
-- Mot de passe de 8 caractères minimum, jetons valables un an, tentatives de connexion
+- Mot de passe de 15 caractères minimum, jetons valables un an, tentatives de connexion
   limitées.
 - Nombre de comptes plafonné (`TRAK_MAX_ACCOUNTS`) : c'est un hébergement mutualisé
   personnel, pas un service ouvert.

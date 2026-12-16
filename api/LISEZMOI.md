@@ -154,6 +154,13 @@ chronos en file d'envoi au lieu de les croire envoyés.
 - La réponse de `sync.php` porte `"api":2`. Un client à jour qui ne la voit pas (ancienne
   API) garde ses séances en local et les renvoie dès que l'API les accepte.
 
+## Ressenti de la séance (2026-12-16)
+
+- `entries[].r` : ressenti du jour, entier de 0 (très simple) à 10 (très, très dur), ou
+  `null` s'il n'est pas noté. Un par jour, seulement sur une séance cochée : décocher l'efface.
+- Un ancien client n'envoie pas `r` : la valeur déjà connue est gardée. Les journées d'avant
+  n'ont pas `r` et ne sont pas réécrites.
+
 ## Relais, compétition d'un chrono, temps limites (2026-11-16)
 
 - `times[].comp` vaut 0 (entraînement), 1 (compétition) ou **2 (relais, départ lancé)**.
@@ -196,8 +203,8 @@ chronos en file d'envoi au lieu de les croire envoyés.
   `config.php` (facultatif, hors de git : l'adresse ne part jamais sur GitHub). Il crée
   lui-même son compte et son mot de passe. `sync.php` renvoie `coach: true` pour lui.
 - `coach.php`, réservé à ce compte (sinon 403 `not_coach`) :
-  - `liste` : tous les comptes sauf ceux des coachs, `{id, nom, m, vu}` (mètres nagés
-    depuis lundi, dernière modification).
+  - `liste` : tous les comptes sauf ceux des coachs, `{id, nom, m, vu, r, rd}` (mètres nagés
+    depuis lundi, dernière modification, dernier ressenti et son jour).
   - `carnet` + `id` : le carnet complet au format de `sync.php` (`exporter()`, partagé avec
     `syncMerge()`), ou 404 `not_found`.
 - Côté page, le carnet s'ouvre dans le mode « essai » du guide : rien n'est enregistré
