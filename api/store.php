@@ -64,17 +64,21 @@ function storeRead(string $name): array {
     $file = dataDir() . '/' . $name . '.php';
     if (!is_file($file)) return [];
     $raw = @file_get_contents($file);
-    if ($raw === false) return [];
-    $nl = strpos($raw, "\n");
-    if ($nl === false) return [];
-    $data = json_decode(substr($raw, $nl + 1), true);
-    return is_array($data) ? $data : [];
+    $nl = $raw === false ? false : strpos($raw, "\n");
+    $data = $nl === false ? null : json_decode(substr($raw, $nl + 1), true);
+    if (is_array($data)) return $data;
+    if ($name === 'users' || strncmp($name, 'user-', 5) === 0) {
+        fail('Données illisibles dans api/data : rien n\'a été modifié.', 500, 'storage');
+    }
+    return [];
 }
 
 function storeWrite(string $name, array $data): void {
     $file = dataDir() . '/' . $name . '.php';
     $tmp  = $file . '.' . getmypid() . '.tmp';
-    $body = STORE_GUARD . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) fail('Écriture impossible dans api/data.', 500, 'storage');
+    $body = STORE_GUARD . $json;
 
     if (@file_put_contents($tmp, $body) === false) {
         fail('Écriture impossible dans api/data.', 500, 'storage');
